@@ -428,44 +428,24 @@
     </div>
 
     <!-- Modal Pop-up Event Sedang Berlangsung -->
-    <div id="eventPopupModal" class="hidden fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="relative bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-white/20">
-            <button id="closeEventPopupBtn" type="button" aria-label="Tutup pop-up event" class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-red-600 text-white flex items-center justify-center transition shadow-lg">
-                <i class="fas fa-times"></i>
-            </button>
-            <div class="relative bg-gray-900">
-                <img id="eventPopupImg" src="" alt="Poster Event" class="w-full max-h-72 object-contain mx-auto hidden bg-gray-900">
-                <div id="eventPopupNoImg" class="hidden h-40 w-full bg-gradient-to-br from-purple-700 via-indigo-700 to-blue-700 flex items-center justify-center text-white/90 text-5xl">
-                    <i class="fas fa-camera-retro"></i>
-                </div>
-                <span id="eventPopupBadge" class="absolute top-3 left-3 bg-red-600 text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span> EVENT SEDANG BERLANGSUNG
+    <div id="eventPopupModal" class="hidden fixed inset-0 z-[120] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="relative max-w-md w-full flex flex-col items-center">
+            <div class="relative inline-flex items-center justify-center max-w-full">
+                <span id="eventPopupBadge" title="Event sedang berlangsung" aria-label="Event sedang berlangsung" class="absolute top-2 left-2 z-20 flex h-3.5 w-3.5 pointer-events-none">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-red-600 shadow-[0_0_10px_rgba(239,68,68,0.9)]"></span>
                 </span>
-                <button id="eventPopupPrevBtn" type="button" aria-label="Event sebelumnya" class="hidden absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center transition">
-                    <i class="fas fa-chevron-left"></i>
-                </button>
-                <button id="eventPopupNextBtn" type="button" aria-label="Event berikutnya" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center transition">
-                    <i class="fas fa-chevron-right"></i>
-                </button>
+                <button id="closeEventPopupBtn" type="button" aria-label="Tutup pop-up event" class="absolute top-2 right-2 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-red-600 text-white flex items-center justify-center transition shadow-lg"><i class="fas fa-times"></i></button>
+                <img id="eventPopupImg" src="" alt="Poster Event" class="max-h-[68vh] max-w-full w-auto h-auto object-contain hidden drop-shadow-[0_14px_30px_rgba(0,0,0,0.65)] select-none">
+                <div id="eventPopupNoImg" class="hidden h-48 w-64 rounded-2xl bg-gradient-to-br from-purple-700/90 via-indigo-700/90 to-blue-700/90 flex items-center justify-center text-white/90 text-5xl shadow-2xl"><i class="fas fa-camera-retro"></i></div>
+                <button id="eventPopupPrevBtn" type="button" aria-label="Event sebelumnya" class="hidden absolute -left-2 sm:-left-11 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center transition shadow-lg"><i class="fas fa-chevron-left"></i></button>
+                <button id="eventPopupNextBtn" type="button" aria-label="Event berikutnya" class="hidden absolute -right-2 sm:-right-11 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center transition shadow-lg"><i class="fas fa-chevron-right"></i></button>
             </div>
-            <div class="p-5 sm:p-6">
-                <div id="eventPopupDots" class="hidden flex justify-center gap-1.5 mb-3"></div>
-                <h3 id="eventPopupTitle" class="text-xl sm:text-2xl font-extrabold text-gray-900 leading-snug mb-2"></h3>
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600 font-medium mb-3">
-                    <span id="eventPopupDate"><i class="fas fa-calendar-alt text-purple-600 mr-1"></i></span>
-                    <span id="eventPopupLocation" class="hidden"><i class="fas fa-map-marker-alt text-red-500 mr-1"></i></span>
-                </div>
-                <p id="eventPopupDesc" class="text-sm text-gray-600 leading-relaxed mb-3 line-clamp-3"></p>
-                <div id="eventPopupRetentionNote" class="text-[11px] bg-purple-50 text-purple-800 border border-purple-200 rounded-xl px-3 py-2 mb-4 font-semibold"></div>
-                <div class="flex flex-col sm:flex-row gap-2.5">
-                    <button id="eventPopupInfoBtn" type="button" class="flex-1 bg-gray-900 hover:bg-gray-800 text-white font-bold py-3 px-4 rounded-xl text-sm shadow transition flex items-center justify-center gap-2">
-                        <i class="fas fa-info-circle"></i> Lihat Info Event
-                    </button>
-                    <button id="eventPopupGalleryBtn" type="button" class="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold py-3 px-4 rounded-xl text-sm shadow-lg transition flex items-center justify-center gap-2">
-                        <i class="fas fa-images"></i> Lihat Gallery
-                    </button>
-                </div>
+            <div class="mt-3 flex flex-wrap items-center justify-center gap-2.5 w-full">
+                <button id="eventPopupInfoBtn" type="button" class="flex-1 sm:flex-none bg-white/95 hover:bg-white text-gray-900 font-bold py-2.5 px-5 rounded-full text-sm shadow-xl transition flex items-center justify-center gap-2 whitespace-nowrap"><i class="fas fa-info-circle text-purple-600"></i> Lihat Info Event</button>
+                <button id="eventPopupGalleryBtn" type="button" class="flex-1 sm:flex-none bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold py-2.5 px-5 rounded-full text-sm shadow-xl transition flex items-center justify-center gap-2 whitespace-nowrap"><i class="fas fa-images"></i> Lihat Gallery</button>
             </div>
+            <div id="eventPopupDots" class="hidden flex justify-center gap-1.5 mt-3"></div>
         </div>
     </div>
 
@@ -485,7 +465,7 @@
                 </div>
                 <h3 id="eventInfoTitle" class="text-2xl font-extrabold text-gray-900 leading-tight"></h3>
                 <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-2 text-sm text-gray-700">
-                    <div class="flex items-start gap-2.5"><i class="fas fa-calendar-alt text-purple-600 mt-1"></i><div><span class="block text-[11px] font-bold text-gray-500 uppercase">Tanggal Event</span><span id="eventInfoDate" class="font-semibold"></span></div></div>
+                    <div class="flex items-start gap-2.5"><i class="fas fa-calendar-alt text-purple-600 mt-1"></i><div><span class="block text-[11px] font-bold text-gray-500 uppercase">Tanggal &amp; Jam Event</span><span id="eventInfoDate" class="font-semibold"></span></div></div>
                     <div id="eventInfoLocationRow" class="hidden flex items-start gap-2.5"><i class="fas fa-map-marker-alt text-red-500 mt-1"></i><div><span class="block text-[11px] font-bold text-gray-500 uppercase">Lokasi</span><span id="eventInfoLocation" class="font-semibold"></span></div></div>
                     <div id="eventInfoExpiryRow" class="flex items-start gap-2.5"><i class="fas fa-clock text-amber-500 mt-1"></i><div><span class="block text-[11px] font-bold text-gray-500 uppercase">Batas Waktu Galeri Foto</span><span id="eventInfoExpiry" class="font-semibold"></span></div></div>
                 </div>
@@ -564,46 +544,24 @@
             </div>
 
             <!-- Showcase Event Aktif / Baru Berakhir (Masa Tayang 3/5/7 Hari) -->
-            <div id="heroEventShowcase" class="hidden w-full max-w-3xl mx-auto mt-10 z-10 text-left">
-                <div class="relative bg-gray-900/75 backdrop-blur-md border border-white/20 rounded-3xl overflow-hidden shadow-2xl">
-                    <div class="flex flex-col md:flex-row">
-                        <div class="md:w-56 h-44 md:h-auto bg-gray-800/80 flex-shrink-0 relative overflow-hidden">
-                            <img id="heroEventImg" src="" alt="Banner Event" class="w-full h-full object-cover hidden">
-                            <div id="heroEventNoImg" class="hidden w-full h-full bg-gradient-to-br from-purple-700 to-indigo-700 flex items-center justify-center text-white/80 text-4xl">
-                                <i class="fas fa-camera-retro"></i>
-                            </div>
-                        </div>
-                        <div class="p-5 flex-1 flex flex-col justify-between gap-3">
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2 mb-2">
-                                    <span id="heroEventBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full"></span>
-                                    <span id="heroEventCounter" class="hidden text-[10px] font-bold text-white/80 bg-white/10 px-2 py-0.5 rounded-full"></span>
-                                </div>
-                                <h2 id="heroEventTitle" class="text-lg sm:text-xl font-extrabold text-white leading-snug mb-1"></h2>
-                                <p id="heroEventMeta" class="text-xs text-gray-300 mb-2"></p>
-                                <div id="heroEventRetention" class="text-[11px] font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30 rounded-xl px-3 py-1.5 inline-flex items-center gap-1.5">
-                                    <i class="fas fa-clock"></i>
-                                    <span id="heroEventRetentionText"></span>
-                                </div>
-                            </div>
-                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                                <div class="flex flex-wrap gap-2">
-                                    <button id="heroEventInfoBtn" type="button" class="bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-bold px-4 py-2 rounded-xl transition flex items-center gap-1.5">
-                                        <i class="fas fa-info-circle"></i> Info Event
-                                    </button>
-                                    <button id="heroEventGalleryBtn" type="button" class="bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition flex items-center gap-1.5">
-                                        <i class="fas fa-images"></i> Lihat Gallery
-                                    </button>
-                                </div>
-                                <div id="heroEventNav" class="hidden flex items-center gap-1.5">
-                                    <button id="heroEventPrevBtn" type="button" aria-label="Event sebelumnya" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 text-white text-xs flex items-center justify-center transition"><i class="fas fa-chevron-left"></i></button>
-                                    <button id="heroEventNextBtn" type="button" aria-label="Event berikutnya" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 text-white text-xs flex items-center justify-center transition"><i class="fas fa-chevron-right"></i></button>
-                                </div>
-                            </div>
-                        </div>
+            <div id="heroEventShowcase" class="hidden w-full max-w-[260px] sm:max-w-[300px] mx-auto mt-8 z-10 text-center">
+                <div class="relative inline-flex flex-col items-center w-full">
+                    <div class="relative inline-flex items-center justify-center max-w-full">
+                        <span id="heroEventLiveDot" title="Event sedang berlangsung" aria-label="Event sedang berlangsung" class="hidden absolute top-1.5 left-1.5 z-20 flex h-3 w-3 pointer-events-none">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-red-600 shadow-[0_0_8px_rgba(239,68,68,0.9)]"></span>
+                        </span>
+                        <img id="heroEventImg" src="" alt="Banner Event" class="max-h-36 sm:max-h-44 max-w-full w-auto h-auto object-contain hidden drop-shadow-[0_10px_22px_rgba(0,0,0,0.65)] select-none">
+                        <div id="heroEventNoImg" class="hidden h-28 w-44 rounded-2xl bg-gradient-to-br from-purple-700/85 to-indigo-700/85 flex items-center justify-center text-white/90 text-3xl shadow-lg"><i class="fas fa-camera-retro"></i></div>
+                        <button id="heroEventPrevBtn" type="button" aria-label="Event sebelumnya" class="hidden absolute -left-3 sm:-left-9 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/55 hover:bg-black/80 text-white text-xs flex items-center justify-center transition shadow"><i class="fas fa-chevron-left"></i></button>
+                        <button id="heroEventNextBtn" type="button" aria-label="Event berikutnya" class="hidden absolute -right-3 sm:-right-9 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/55 hover:bg-black/80 text-white text-xs flex items-center justify-center transition shadow"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <div class="mt-2.5 flex items-center justify-center gap-2 w-full">
+                        <button id="heroEventInfoBtn" type="button" class="flex-1 bg-white/95 hover:bg-white text-gray-900 text-[11px] font-bold px-3 py-2 rounded-full shadow-lg transition flex items-center justify-center gap-1.5 whitespace-nowrap"><i class="fas fa-info-circle text-purple-600"></i> Info Event</button>
+                        <button id="heroEventGalleryBtn" type="button" class="flex-1 bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white text-[11px] font-bold px-3 py-2 rounded-full shadow-lg transition flex items-center justify-center gap-1.5 whitespace-nowrap"><i class="fas fa-images"></i> Lihat Gallery</button>
                     </div>
                 </div>
-                <div id="heroEventDots" class="hidden flex justify-center gap-1.5 mt-3"></div>
+                <div id="heroEventDots" class="hidden flex justify-center gap-1.5 mt-2.5"></div>
             </div>
             
             <!-- Mouse Scroll Indicator -->
@@ -948,97 +906,75 @@
         let currentInfoEvent = null;
         const WCC_WA_PHONE = '6282211882667';
 
-        function parseLocalDateStart(dateStr) {
-            if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
-            const [y, m, d] = dateStr.split('-').map(Number);
-            return new Date(y, m - 1, d, 0, 0, 0, 0);
+        function parseEventDateTime(val, isEnd = false) {
+            if (!val || typeof val !== 'string') return null;
+            const t = val.trim();
+            const m1 = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(t);
+            if (m1) return new Date(+m1[1], +m1[2] - 1, +m1[3], +m1[4], +m1[5], m1[6] ? +m1[6] : (isEnd ? 59 : 0), isEnd ? 999 : 0);
+            const m2 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+            if (m2) return isEnd ? new Date(+m2[1], +m2[2] - 1, +m2[3], 23, 59, 59, 999) : new Date(+m2[1], +m2[2] - 1, +m2[3], 0, 0, 0, 0);
+            return null;
         }
-
-        function parseLocalDateEnd(dateStr) {
-            if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
-            const [y, m, d] = dateStr.split('-').map(Number);
-            return new Date(y, m - 1, d, 23, 59, 59, 999);
+        function hasEventTime(v) { return typeof v === 'string' && /T\d{2}:\d{2}/.test(v); }
+        function toDateTimeLocalValue(v, defT) {
+            if (!v || typeof v !== 'string') return '';
+            const t = v.trim();
+            if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(t)) return t.slice(0, 16);
+            return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t + 'T' + defT : '';
         }
-
         function safeHttpUrl(url) {
             if (!url || typeof url !== 'string') return '';
-            try {
-                const parsed = new URL(url.trim());
-                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
-            } catch (_) {}
+            try { const u = new URL(url.trim()); if (u.protocol === 'https:' || u.protocol === 'http:') return u.href; } catch (_) {}
             return '';
         }
-
-        function formatEventDateId(dateObj) {
-            if (!dateObj) return '-';
-            return dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        function formatEventTimeHm(d) { return d ? String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') : ''; }
+        function formatEventDateId(d, withTime = false) {
+            if (!d) return '-';
+            const ds = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+            return withTime ? ds + ', ' + formatEventTimeHm(d) + ' WIB' : ds;
         }
-
-        function formatEventDateRange(state) {
+        function formatEventDateRange(state, rawS = '', rawE = '') {
             if (!state.start && !state.end) return 'Jadwal belum diatur';
-            const s = formatEventDateId(state.start);
-            const e = formatEventDateId(state.end);
-            return s === e ? s : `${s} – ${e}`;
+            const showT = hasEventTime(rawS) || hasEventTime(rawE) || state.hasTime;
+            const sd = formatEventDateId(state.start, false), ed = formatEventDateId(state.end, false);
+            if (!showT) return sd === ed ? sd : sd + ' – ' + ed;
+            const st = formatEventTimeHm(state.start), et = formatEventTimeHm(state.end);
+            return sd === ed ? (st === et ? sd + ', ' + st + ' WIB' : sd + ', ' + st + ' – ' + et + ' WIB') : sd + ' ' + st + ' – ' + ed + ' ' + et + ' WIB';
         }
-
-        function formatRetentionReminder(state) {
-            if (state.status === 'ended') {
-                const sisaText = state.daysLeft <= 1
-                    ? 'hari terakhir'
-                    : `sisa ${state.daysLeft} hari`;
-                return `Galeri tersedia s/d ${formatEventDateId(state.expiryDate)} (${sisaText}) — segera simpan foto Anda!`;
-            }
-            if (state.status === 'ongoing') {
-                return state.expiryDate
-                    ? `Galeri tersedia s/d ${formatEventDateId(state.expiryDate)} (${state.retention} hari setelah event berakhir)`
-                    : `Galeri tersedia hingga ${state.retention} hari setelah event berakhir`;
-            }
-            return `Akan tersedia hingga ${state.retention} hari setelah event berakhir`;
-        }
-
         function computeEventState(ev) {
             const now = new Date();
-            const start = parseLocalDateStart(ev.tanggalMulai);
-            const end = parseLocalDateEnd(ev.tanggalSelesai || ev.tanggalMulai);
+            const start = parseEventDateTime(ev.tanggalMulai, false);
+            const end = parseEventDateTime(ev.tanggalSelesai || ev.tanggalMulai, true);
+            const hasTime = hasEventTime(ev.tanggalMulai) || hasEventTime(ev.tanggalSelesai);
+            const endHasTime = hasEventTime(ev.tanggalSelesai || ev.tanggalMulai);
             const retention = [3, 5, 7].includes(Number(ev.retentionDays)) ? Number(ev.retentionDays) : 5;
             let expiryDate = null;
-            if (end) {
-                expiryDate = new Date(end.getFullYear(), end.getMonth(), end.getDate() + retention, 23, 59, 59, 999);
-            }
-            const override = ev.statusOverride || 'auto';
+            if (end) expiryDate = endHasTime ? new Date(end.getTime() + retention * 86400000) : new Date(end.getFullYear(), end.getMonth(), end.getDate() + retention, 23, 59, 59, 999);
+            const ov = ev.statusOverride || 'auto';
             let status = 'upcoming';
-            if (override === 'archived') status = 'archived';
-            else if (override === 'ongoing') status = 'ongoing';
-            else if (override === 'ended') {
-                status = (expiryDate && now.getTime() > expiryDate.getTime()) ? 'archived' : 'ended';
-            } else {
-                if (!start || !end) status = 'ongoing';
-                else if (now.getTime() < start.getTime()) status = 'upcoming';
-                else if (now.getTime() <= end.getTime()) status = 'ongoing';
-                else if (expiryDate && now.getTime() <= expiryDate.getTime()) status = 'ended';
-                else status = 'archived';
-            }
-            let daysLeft = 0;
-            if (expiryDate) {
-                const diffMs = expiryDate.getTime() - now.getTime();
-                daysLeft = diffMs > 0 ? Math.ceil(diffMs / (24 * 60 * 60 * 1000)) : 0;
-            }
-            return { status, start, end, retention, expiryDate, daysLeft };
+            if (ov === 'archived') status = 'archived';
+            else if (ov === 'ongoing') status = 'ongoing';
+            else if (ov === 'ended') status = (expiryDate && now > expiryDate) ? 'archived' : 'ended';
+            else if (!start || !end) status = 'ongoing';
+            else if (now < start) status = 'upcoming';
+            else if (now <= end) status = 'ongoing';
+            else if (expiryDate && now <= expiryDate) status = 'ended';
+            else status = 'archived';
+            const daysLeft = expiryDate && expiryDate > now ? Math.ceil((expiryDate - now) / 86400000) : 0;
+            return { status, start, end, retention, expiryDate, daysLeft, hasTime, endHasTime };
         }
-
-        function markPopupSeenForSession(eventItem) {
-            if (!eventItem || eventItem.ev.popupMode !== 'once_per_session') return;
-            try { sessionStorage.setItem(`wcc_event_popup_seen_${eventItem.id}`, '1'); } catch (_) {}
+        function formatRetentionReminder(state) {
+            const exp = formatEventDateId(state.expiryDate, Boolean(state.endHasTime));
+            if (state.status === 'ended') return 'Galeri tersedia s/d ' + exp + ' (' + (state.daysLeft <= 1 ? 'hari terakhir' : 'sisa ' + state.daysLeft + ' hari') + ') — segera simpan foto Anda!';
+            if (state.status === 'ongoing') return state.expiryDate ? 'Galeri tersedia s/d ' + exp + ' (' + state.retention + ' hari setelah event berakhir)' : 'Galeri tersedia hingga ' + state.retention + ' hari setelah event berakhir';
+            return 'Akan tersedia hingga ' + state.retention + ' hari setelah event berakhir';
         }
-
-        function shouldShowPopupForEvent(eventItem) {
-            if (!eventItem || eventItem.ev.showPopup === false || eventItem.state.status !== 'ongoing') return false;
-            if (eventItem.ev.popupMode === 'once_per_session') {
-                try { return sessionStorage.getItem(`wcc_event_popup_seen_${eventItem.id}`) !== '1'; } catch (_) { return true; }
-            }
+        function markPopupSeenForSession(it) { if (it && it.ev.popupMode === 'once_per_session') try { sessionStorage.setItem('wcc_event_popup_seen_' + it.id, '1'); } catch (_) {} }
+        function shouldShowPopupForEvent(it) {
+            if (!it || it.ev.showPopup === false || it.state.status !== 'ongoing') return false;
+            if (it.ev.popupMode === 'once_per_session') try { return sessionStorage.getItem('wcc_event_popup_seen_' + it.id) !== '1'; } catch (_) { return true; }
             return true;
         }
-
         function openEventInfoModal(item) {
             if (!item) return;
             currentInfoEvent = item;
@@ -1064,7 +1000,7 @@
             if (ev.isFeatured) featBadge.classList.remove('hidden'); else featBadge.classList.add('hidden');
 
             document.getElementById('eventInfoTitle').textContent = ev.namaEvent || 'Event Photobooth';
-            document.getElementById('eventInfoDate').textContent = formatEventDateRange(state);
+            document.getElementById('eventInfoDate').textContent = formatEventDateRange(state, ev.tanggalMulai, ev.tanggalSelesai);
 
             const locRow = document.getElementById('eventInfoLocationRow');
             if (ev.lokasi) {
@@ -1158,132 +1094,50 @@
 
         function renderPopupSlide() {
             if (!popupEventsList.length) return;
-            if (currentPopupIdx >= popupEventsList.length) currentPopupIdx = 0;
-            if (currentPopupIdx < 0) currentPopupIdx = popupEventsList.length - 1;
-            const item = popupEventsList[currentPopupIdx];
-            const { ev, state } = item;
-
-            const img = document.getElementById('eventPopupImg');
-            const noImg = document.getElementById('eventPopupNoImg');
-            const bannerUrl = safeHttpUrl(ev.bannerUrl);
-            if (bannerUrl) { img.src = bannerUrl; img.classList.remove('hidden'); noImg.classList.add('hidden'); }
+            currentPopupIdx = (currentPopupIdx + popupEventsList.length) % popupEventsList.length;
+            const { ev } = popupEventsList[currentPopupIdx];
+            const img = document.getElementById('eventPopupImg'), noImg = document.getElementById('eventPopupNoImg');
+            const bUrl = safeHttpUrl(ev.bannerUrl);
+            if (bUrl) { img.src = bUrl; img.alt = ev.namaEvent || 'Poster Event'; img.classList.remove('hidden'); noImg.classList.add('hidden'); }
             else { img.src = ''; img.classList.add('hidden'); noImg.classList.remove('hidden'); }
-
-            document.getElementById('eventPopupTitle').textContent = ev.namaEvent || 'Event Photobooth';
-            document.getElementById('eventPopupDate').innerHTML = '<i class="fas fa-calendar-alt text-purple-600 mr-1"></i>';
-            document.getElementById('eventPopupDate').append(document.createTextNode(formatEventDateRange(state)));
-
-            const loc = document.getElementById('eventPopupLocation');
-            if (ev.lokasi) {
-                loc.innerHTML = '<i class="fas fa-map-marker-alt text-red-500 mr-1"></i>';
-                loc.append(document.createTextNode(ev.lokasi));
-                loc.classList.remove('hidden');
-            } else {
-                loc.classList.add('hidden');
-            }
-
-            const desc = document.getElementById('eventPopupDesc');
-            if (ev.deskripsi) { desc.textContent = ev.deskripsi; desc.classList.remove('hidden'); }
-            else { desc.textContent = ''; desc.classList.add('hidden'); }
-
-            document.getElementById('eventPopupRetentionNote').textContent = formatRetentionReminder(state);
-
-            const gBtn = document.getElementById('eventPopupGalleryBtn');
-            if (safeHttpUrl(ev.embedUrl)) gBtn.classList.remove('hidden');
-            else gBtn.classList.add('hidden');
-
-            const prevBtn = document.getElementById('eventPopupPrevBtn');
-            const nextBtn = document.getElementById('eventPopupNextBtn');
-            const dots = document.getElementById('eventPopupDots');
+            document.getElementById('eventPopupGalleryBtn').classList.toggle('hidden', !safeHttpUrl(ev.embedUrl));
+            const prev = document.getElementById('eventPopupPrevBtn'), next = document.getElementById('eventPopupNextBtn'), dots = document.getElementById('eventPopupDots');
             dots.replaceChildren();
-            if (popupEventsList.length > 1) {
-                prevBtn.classList.remove('hidden');
-                nextBtn.classList.remove('hidden');
-                dots.classList.remove('hidden');
-                popupEventsList.forEach((_, idx) => {
-                    const dot = document.createElement('button');
-                    dot.type = 'button';
-                    dot.className = idx === currentPopupIdx ? 'w-6 h-2 rounded-full bg-purple-600 transition-all' : 'w-2 h-2 rounded-full bg-gray-300 hover:bg-gray-400 transition-all';
-                    dot.setAttribute('aria-label', `Tampilkan event ${idx + 1}`);
-                    dot.addEventListener('click', () => { currentPopupIdx = idx; renderPopupSlide(); });
-                    dots.appendChild(dot);
-                });
-            } else {
-                prevBtn.classList.add('hidden');
-                nextBtn.classList.add('hidden');
-                dots.classList.add('hidden');
-            }
+            const multi = popupEventsList.length > 1;
+            prev.classList.toggle('hidden', !multi); next.classList.toggle('hidden', !multi); dots.classList.toggle('hidden', !multi);
+            if (multi) popupEventsList.forEach((_, i) => {
+                const d = document.createElement('button'); d.type = 'button';
+                d.className = i === currentPopupIdx ? 'w-6 h-2 rounded-full bg-white transition-all shadow' : 'w-2 h-2 rounded-full bg-white/45 hover:bg-white/75 transition-all';
+                d.setAttribute('aria-label', 'Event ' + (i + 1));
+                d.addEventListener('click', () => { currentPopupIdx = i; renderPopupSlide(); });
+                dots.appendChild(d);
+            });
         }
-
-        function closeEventPopupModal() {
-            popupEventsList.forEach(item => markPopupSeenForSession(item));
-            document.getElementById('eventPopupModal').classList.add('hidden');
-        }
-
+        function closeEventPopupModal() { popupEventsList.forEach(markPopupSeenForSession); document.getElementById('eventPopupModal').classList.add('hidden'); }
         function renderHeroEventShowcase() {
-            const container = document.getElementById('heroEventShowcase');
-            if (!heroEventsList.length) {
-                container.classList.add('hidden');
-                return;
-            }
-            if (currentHeroIdx >= heroEventsList.length) currentHeroIdx = 0;
-            if (currentHeroIdx < 0) currentHeroIdx = heroEventsList.length - 1;
-            const item = heroEventsList[currentHeroIdx];
-            const { ev, state } = item;
-
-            const img = document.getElementById('heroEventImg');
-            const noImg = document.getElementById('heroEventNoImg');
-            const bannerUrl = safeHttpUrl(ev.bannerUrl);
-            if (bannerUrl) { img.src = bannerUrl; img.classList.remove('hidden'); noImg.classList.add('hidden'); }
+            const box = document.getElementById('heroEventShowcase');
+            if (!heroEventsList.length) { box.classList.add('hidden'); return; }
+            currentHeroIdx = (currentHeroIdx + heroEventsList.length) % heroEventsList.length;
+            const { ev, state } = heroEventsList[currentHeroIdx];
+            const img = document.getElementById('heroEventImg'), noImg = document.getElementById('heroEventNoImg');
+            const bUrl = safeHttpUrl(ev.bannerUrl);
+            if (bUrl) { img.src = bUrl; img.alt = ev.namaEvent || 'Banner Event'; img.classList.remove('hidden'); noImg.classList.add('hidden'); }
             else { img.src = ''; img.classList.add('hidden'); noImg.classList.remove('hidden'); }
-
-            const badge = document.getElementById('heroEventBadge');
-            if (state.status === 'ongoing') {
-                badge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-red-600 text-white animate-pulse';
-                badge.textContent = '● SEDANG BERLANGSUNG';
-            } else {
-                badge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-400 text-gray-900';
-                badge.textContent = 'EVENT TELAH BERAKHIR';
-            }
-
-            const counter = document.getElementById('heroEventCounter');
-            if (heroEventsList.length > 1) {
-                counter.textContent = `${currentHeroIdx + 1} / ${heroEventsList.length}`;
-                counter.classList.remove('hidden');
-            } else {
-                counter.classList.add('hidden');
-            }
-
-            document.getElementById('heroEventTitle').textContent = ev.namaEvent || 'Event Photobooth';
-            document.getElementById('heroEventMeta').textContent = `${formatEventDateRange(state)}${ev.lokasi ? ' · ' + ev.lokasi : ''}`;
-            document.getElementById('heroEventRetentionText').textContent = formatRetentionReminder(state);
-
-            const gBtn = document.getElementById('heroEventGalleryBtn');
-            if (safeHttpUrl(ev.embedUrl)) gBtn.classList.remove('hidden');
-            else gBtn.classList.add('hidden');
-
-            const nav = document.getElementById('heroEventNav');
-            const dots = document.getElementById('heroEventDots');
+            document.getElementById('heroEventLiveDot').classList.toggle('hidden', state.status !== 'ongoing');
+            document.getElementById('heroEventGalleryBtn').classList.toggle('hidden', !safeHttpUrl(ev.embedUrl));
+            const prev = document.getElementById('heroEventPrevBtn'), next = document.getElementById('heroEventNextBtn'), dots = document.getElementById('heroEventDots');
             dots.replaceChildren();
-            if (heroEventsList.length > 1) {
-                nav.classList.remove('hidden');
-                dots.classList.remove('hidden');
-                heroEventsList.forEach((_, idx) => {
-                    const dot = document.createElement('button');
-                    dot.type = 'button';
-                    dot.className = idx === currentHeroIdx ? 'w-6 h-2 rounded-full bg-amber-400 transition-all' : 'w-2 h-2 rounded-full bg-white/40 hover:bg-white/70 transition-all';
-                    dot.setAttribute('aria-label', `Event Hero ${idx + 1}`);
-                    dot.addEventListener('click', () => { currentHeroIdx = idx; renderHeroEventShowcase(); });
-                    dots.appendChild(dot);
-                });
-            } else {
-                nav.classList.add('hidden');
-                dots.classList.add('hidden');
-            }
-
-            container.classList.remove('hidden');
+            const multi = heroEventsList.length > 1;
+            prev.classList.toggle('hidden', !multi); next.classList.toggle('hidden', !multi); dots.classList.toggle('hidden', !multi);
+            if (multi) heroEventsList.forEach((_, i) => {
+                const d = document.createElement('button'); d.type = 'button';
+                d.className = i === currentHeroIdx ? 'w-5 h-1.5 rounded-full bg-amber-400 transition-all' : 'w-1.5 h-1.5 rounded-full bg-white/40 hover:bg-white/70 transition-all';
+                d.setAttribute('aria-label', 'Event Hero ' + (i + 1));
+                d.addEventListener('click', () => { currentHeroIdx = i; renderHeroEventShowcase(); });
+                dots.appendChild(d);
+            });
+            box.classList.remove('hidden');
         }
-
         function renderDashboardEventGallery() {
             const container = document.getElementById('lumaBoothContainer');
             const iframe = document.getElementById('lumaBoothIframe');
@@ -1310,7 +1164,7 @@
                     badgeEl.textContent = selected.state.daysLeft <= 1 ? 'HARI TERAKHIR' : `BERAKHIR · SISA ${selected.state.daysLeft} HARI`;
                 }
 
-                metaEl.textContent = `${formatEventDateRange(selected.state)}${selected.ev.lokasi ? ' · ' + selected.ev.lokasi : ''}`;
+                metaEl.textContent = `${formatEventDateRange(selected.state, selected.ev.tanggalMulai, selected.ev.tanggalSelesai)}${selected.ev.lokasi ? ' · ' + selected.ev.lokasi : ''}`;
                 metaEl.classList.remove('hidden');
 
                 extBtn.href = embedUrl;

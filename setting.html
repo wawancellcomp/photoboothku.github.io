@@ -331,12 +331,12 @@
                             <input type="text" id="evtLokasi" maxlength="120" placeholder="Cth: Alun-Alun Kisaran / Stand B3" class="w-full border border-gray-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-purple-500 text-sm">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">Tanggal Mulai <span class="text-red-500">*</span></label>
-                            <input type="date" id="evtMulai" required class="w-full border border-gray-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-purple-500 text-sm">
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Tanggal &amp; Jam Mulai <span class="text-red-500">*</span></label>
+                            <input type="datetime-local" id="evtMulai" required class="w-full border border-gray-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-purple-500 text-sm">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">Tanggal Selesai <span class="text-red-500">*</span></label>
-                            <input type="date" id="evtSelesai" required class="w-full border border-gray-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-purple-500 text-sm">
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Tanggal &amp; Jam Selesai <span class="text-red-500">*</span></label>
+                            <input type="datetime-local" id="evtSelesai" required class="w-full border border-gray-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-purple-500 text-sm">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Batas Tampil Galeri &amp; Hero Setelah Berakhir</label>
@@ -815,64 +815,63 @@
         let allAdminEvents = {};
         let currentEventFilter = 'all';
 
-        function parseLocalDateStart(dateStr) {
-            if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
-            const [y, m, d] = dateStr.split('-').map(Number);
-            return new Date(y, m - 1, d, 0, 0, 0, 0);
+        function parseEventDateTime(val, isEnd = false) {
+            if (!val || typeof val !== 'string') return null;
+            const t = val.trim();
+            const m1 = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(t);
+            if (m1) return new Date(+m1[1], +m1[2] - 1, +m1[3], +m1[4], +m1[5], m1[6] ? +m1[6] : (isEnd ? 59 : 0), isEnd ? 999 : 0);
+            const m2 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+            if (m2) return isEnd ? new Date(+m2[1], +m2[2] - 1, +m2[3], 23, 59, 59, 999) : new Date(+m2[1], +m2[2] - 1, +m2[3], 0, 0, 0, 0);
+            return null;
         }
-
-        function parseLocalDateEnd(dateStr) {
-            if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
-            const [y, m, d] = dateStr.split('-').map(Number);
-            return new Date(y, m - 1, d, 23, 59, 59, 999);
+        function hasEventTime(v) { return typeof v === 'string' && /T\d{2}:\d{2}/.test(v); }
+        function toDateTimeLocalValue(v, defT) {
+            if (!v || typeof v !== 'string') return '';
+            const t = v.trim();
+            if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(t)) return t.slice(0, 16);
+            return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t + 'T' + defT : '';
         }
-
         function safeHttpUrl(url) {
             if (!url || typeof url !== 'string') return '';
-            try {
-                const parsed = new URL(url.trim());
-                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
-            } catch (_) {}
+            try { const u = new URL(url.trim()); if (u.protocol === 'https:' || u.protocol === 'http:') return u.href; } catch (_) {}
             return '';
         }
-
-        function formatEventDateId(dateObj) {
-            if (!dateObj) return '-';
-            return dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        function formatEventTimeHm(d) { return d ? String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') : ''; }
+        function formatEventDateId(d, withTime = false) {
+            if (!d) return '-';
+            const ds = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+            return withTime ? ds + ', ' + formatEventTimeHm(d) + ' WIB' : ds;
         }
-
+        function formatEventDateRange(state, rawS = '', rawE = '') {
+            if (!state.start && !state.end) return 'Jadwal belum diatur';
+            const showT = hasEventTime(rawS) || hasEventTime(rawE) || state.hasTime;
+            const sd = formatEventDateId(state.start, false), ed = formatEventDateId(state.end, false);
+            if (!showT) return sd === ed ? sd : sd + ' – ' + ed;
+            const st = formatEventTimeHm(state.start), et = formatEventTimeHm(state.end);
+            return sd === ed ? (st === et ? sd + ', ' + st + ' WIB' : sd + ', ' + st + ' – ' + et + ' WIB') : sd + ' ' + st + ' – ' + ed + ' ' + et + ' WIB';
+        }
         function computeEventState(ev) {
             const now = new Date();
-            const start = parseLocalDateStart(ev.tanggalMulai);
-            const end = parseLocalDateEnd(ev.tanggalSelesai || ev.tanggalMulai);
+            const start = parseEventDateTime(ev.tanggalMulai, false);
+            const end = parseEventDateTime(ev.tanggalSelesai || ev.tanggalMulai, true);
+            const hasTime = hasEventTime(ev.tanggalMulai) || hasEventTime(ev.tanggalSelesai);
+            const endHasTime = hasEventTime(ev.tanggalSelesai || ev.tanggalMulai);
             const retention = [3, 5, 7].includes(Number(ev.retentionDays)) ? Number(ev.retentionDays) : 5;
             let expiryDate = null;
-            if (end) {
-                expiryDate = new Date(end.getFullYear(), end.getMonth(), end.getDate() + retention, 23, 59, 59, 999);
-            }
-            const override = ev.statusOverride || 'auto';
+            if (end) expiryDate = endHasTime ? new Date(end.getTime() + retention * 86400000) : new Date(end.getFullYear(), end.getMonth(), end.getDate() + retention, 23, 59, 59, 999);
+            const ov = ev.statusOverride || 'auto';
             let status = 'upcoming';
-            if (override === 'archived') {
-                status = 'archived';
-            } else if (override === 'ongoing') {
-                status = 'ongoing';
-            } else if (override === 'ended') {
-                status = (expiryDate && now.getTime() > expiryDate.getTime()) ? 'archived' : 'ended';
-            } else {
-                if (!start || !end) status = 'ongoing';
-                else if (now.getTime() < start.getTime()) status = 'upcoming';
-                else if (now.getTime() <= end.getTime()) status = 'ongoing';
-                else if (expiryDate && now.getTime() <= expiryDate.getTime()) status = 'ended';
-                else status = 'archived';
-            }
-            let daysLeft = 0;
-            if (expiryDate) {
-                const diffMs = expiryDate.getTime() - now.getTime();
-                daysLeft = diffMs > 0 ? Math.ceil(diffMs / (24 * 60 * 60 * 1000)) : 0;
-            }
-            return { status, start, end, retention, expiryDate, daysLeft };
+            if (ov === 'archived') status = 'archived';
+            else if (ov === 'ongoing') status = 'ongoing';
+            else if (ov === 'ended') status = (expiryDate && now > expiryDate) ? 'archived' : 'ended';
+            else if (!start || !end) status = 'ongoing';
+            else if (now < start) status = 'upcoming';
+            else if (now <= end) status = 'ongoing';
+            else if (expiryDate && now <= expiryDate) status = 'ended';
+            else status = 'archived';
+            const daysLeft = expiryDate && expiryDate > now ? Math.ceil((expiryDate - now) / 86400000) : 0;
+            return { status, start, end, retention, expiryDate, daysLeft, hasTime, endHasTime };
         }
-
         function updateEventBannerPreview() {
             const url = safeHttpUrl(document.getElementById('evtBannerUrl').value);
             const wrap = document.getElementById('evtBannerPreviewWrap');
@@ -908,8 +907,8 @@
             document.getElementById('evtId').value = id;
             document.getElementById('evtNama').value = ev.namaEvent || '';
             document.getElementById('evtLokasi').value = ev.lokasi || '';
-            document.getElementById('evtMulai').value = ev.tanggalMulai || '';
-            document.getElementById('evtSelesai').value = ev.tanggalSelesai || ev.tanggalMulai || '';
+            document.getElementById('evtMulai').value = toDateTimeLocalValue(ev.tanggalMulai, '08:00');
+            document.getElementById('evtSelesai').value = toDateTimeLocalValue(ev.tanggalSelesai || ev.tanggalMulai, '22:00');
             document.getElementById('evtRetention').value = String([3, 5, 7].includes(Number(ev.retentionDays)) ? Number(ev.retentionDays) : 5);
             document.getElementById('evtStatusOverride').value = ev.statusOverride || 'auto';
             document.getElementById('evtBannerUrl').value = ev.bannerUrl || '';
@@ -1002,8 +1001,8 @@
                 } else if (state.status === 'ended') {
                     statusBadge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
                     statusBadge.textContent = state.daysLeft <= 1
-                        ? `BERAKHIR · Hari terakhir (s/d ${formatEventDateId(state.expiryDate)})`
-                        : `BERAKHIR · Sisa ${state.daysLeft} hari (s/d ${formatEventDateId(state.expiryDate)})`;
+                        ? `BERAKHIR · Hari terakhir (s/d ${formatEventDateId(state.expiryDate, state.endHasTime)})`
+                        : `BERAKHIR · Sisa ${state.daysLeft} hari (s/d ${formatEventDateId(state.expiryDate, state.endHasTime)})`;
                 } else if (state.status === 'upcoming') {
                     statusBadge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-700';
                     statusBadge.textContent = 'AKAN DATANG';
@@ -1035,7 +1034,7 @@
                 const meta = document.createElement('div');
                 meta.className = 'text-xs text-gray-600 flex flex-wrap gap-x-4 gap-y-1';
                 const dateText = document.createElement('span');
-                dateText.textContent = `📅 ${formatEventDateId(state.start)} – ${formatEventDateId(state.end)} (Retensi ${state.retention} hari)`;
+                dateText.textContent = `📅 ${formatEventDateRange(state, ev.tanggalMulai, ev.tanggalSelesai)} (Retensi ${state.retention} hari)`;
                 meta.appendChild(dateText);
                 if (ev.lokasi) {
                     const locText = document.createElement('span');
@@ -1161,11 +1160,12 @@
             const tanggalMulai = document.getElementById('evtMulai').value;
             const tanggalSelesai = document.getElementById('evtSelesai').value;
             if (!namaEvent || !tanggalMulai || !tanggalSelesai) {
-                alert('Nama event, tanggal mulai, dan tanggal selesai wajib diisi.');
+                alert('Nama event, tanggal & jam mulai, serta tanggal & jam selesai wajib diisi.');
                 return;
             }
-            if (tanggalSelesai < tanggalMulai) {
-                alert('Tanggal selesai tidak boleh lebih awal dari tanggal mulai.');
+            const startDt = parseEventDateTime(tanggalMulai, false), endDt = parseEventDateTime(tanggalSelesai, true);
+            if (!startDt || !endDt || endDt < startDt) {
+                alert('Tanggal & jam selesai tidak boleh lebih awal dari tanggal & jam mulai.');
                 return;
             }
             const rawBanner = document.getElementById('evtBannerUrl').value.trim();
