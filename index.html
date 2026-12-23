@@ -709,6 +709,7 @@
 
         window.isRekapitulasi = false;
         window.currentCycleId = "";
+        let finalizationAttemptedForCycle = null;
 
         onValue(ref(db, 'settings/global'), (snap) => {
             if(snap.exists()) {
@@ -724,9 +725,13 @@
                         window.isRekapitulasi = true;
                     } else {
                         window.isRekapitulasi = false;
-                        // Jika sudah lewat jam 12 siang dan server belum mencatat rekap minggu ini, eksekusi rekap!
-                        if(globalSettings.last_cycle_id !== window.currentCycleId) {
-                            jalankanFinalisasiOtomatis(window.currentCycleId);
+                        // Jangan eksekusi write root Firebase dari halaman publik agar tidak memicu PERMISSION_DENIED infinite loop
+                        if (
+                            globalSettings.last_cycle_id !== window.currentCycleId &&
+                            finalizationAttemptedForCycle !== window.currentCycleId
+                        ) {
+                            finalizationAttemptedForCycle = window.currentCycleId;
+                            console.info('[POTW] Siklus baru menunggu finalisasi dari panel Admin:', window.currentCycleId);
                         }
                     }
                 } else {
@@ -764,37 +769,46 @@
             
         });
 
-        // MESIN REKAPITULASI OTOMATIS
+        // MESIN REKAPITULASI OTOMATIS (dilindungi guard & try/catch agar tidak pernah memicu infinite loop)
+        let isFinalizingPotw = false;
         async function jalankanFinalisasiOtomatis(cycleId) {
-            const snap = await get(ref(db, 'homepage_photos'));
-            if(!snap.exists()) return;
-            
-            let photos = [];
-            snap.forEach(c => { if(!c.val().isWinner) photos.push({key: c.key, ...c.val()}); });
-            photos.sort((a,b) => (b.likes||0) - (a.likes||0));
-            
-            let top3 = photos.slice(0, 3).filter(p => (p.likes||0) > 0);
-            let updates = {};
-            
-            // Simpan 3 juara ke tabel terpisah
-            top3.forEach((p, idx) => {
-                updates[`potw_winners/${cycleId}_${idx+1}`] = { ...p, rank: idx+1, cycleId: cycleId };
-                updates[`homepage_photos/${p.key}/isWinner`] = true; // Kunci foto pemenang agar tak masuk lomba lagi
-            });
-            
-            // Reset semua like untuk mulai persaingan baru minggu depan
-            photos.forEach(p => {
-                if(!top3.find(t => t.key === p.key)) {
-                    updates[`homepage_photos/${p.key}/likes`] = 0;
-                }
-            });
-            
-            // Hapus daftar antrean like user dan tandai siklus selesai
-            updates[`weekly_votes`] = null; 
-            updates['settings/global/last_cycle_id'] = cycleId;
-            
-            await update(ref(db), updates);
-            window.location.reload(); 
+            if (isFinalizingPotw) return;
+            isFinalizingPotw = true;
+            try {
+                const snap = await get(ref(db, 'homepage_photos'));
+                if(!snap.exists()) return;
+                
+                let photos = [];
+                snap.forEach(c => { if(!c.val().isWinner) photos.push({key: c.key, ...c.val()}); });
+                photos.sort((a,b) => (b.likes||0) - (a.likes||0));
+                
+                let top3 = photos.slice(0, 3).filter(p => (p.likes||0) > 0);
+                let updates = {};
+                
+                // Simpan 3 juara ke tabel terpisah
+                top3.forEach((p, idx) => {
+                    updates[`potw_winners/${cycleId}_${idx+1}`] = { ...p, rank: idx+1, cycleId: cycleId };
+                    updates[`homepage_photos/${p.key}/isWinner`] = true; // Kunci foto pemenang agar tak masuk lomba lagi
+                });
+                
+                // Reset semua like untuk mulai persaingan baru minggu depan
+                photos.forEach(p => {
+                    if(!top3.find(t => t.key === p.key)) {
+                        updates[`homepage_photos/${p.key}/likes`] = 0;
+                    }
+                });
+                
+                // Hapus daftar antrean like user dan tandai siklus selesai
+                updates[`weekly_votes`] = null; 
+                updates['settings/global/last_cycle_id'] = cycleId;
+                
+                await update(ref(db), updates);
+                window.location.reload();
+            } catch (err) {
+                console.warn('[POTW] Finalisasi tidak diizinkan/dibatalkan pada sesi ini:', err?.message || err);
+            } finally {
+                isFinalizingPotw = false;
+            }
         }
 
         async function loadPaketData() {
