@@ -40,6 +40,8 @@
                 <button onclick="switchAdminTab('tab-paket')" id="btn-tab-paket" class="admin-tab-btn bg-gray-100 text-gray-600 hover:bg-gray-200 whitespace-nowrap px-5 py-2 font-bold text-sm rounded-lg transition"><i class="fas fa-box-open mr-2"></i>Paket & Add-ons</button>
                 <button onclick="switchAdminTab('tab-pelanggan')" id="btn-tab-pelanggan" class="admin-tab-btn bg-gray-100 text-gray-600 hover:bg-gray-200 whitespace-nowrap px-5 py-2 font-bold text-sm rounded-lg transition"><i class="fas fa-users mr-2"></i>Pelanggan & Ulasan</button>
                 <button onclick="switchAdminTab('tab-pengaturan')" id="btn-tab-pengaturan" class="admin-tab-btn bg-gray-100 text-gray-600 hover:bg-gray-200 whitespace-nowrap px-5 py-2 font-bold text-sm rounded-lg transition"><i class="fas fa-cog mr-2"></i>Pengaturan Web</button>
+                <button onclick="switchAdminTab('tab-event')" id="btn-tab-event" class="admin-tab-btn bg-gray-100 text-gray-600 hover:bg-gray-200 whitespace-nowrap px-5 py-2 font-bold text-sm rounded-lg transition"><i class="fas fa-calendar-check mr-2"></i>Event & Pop-up</button>
+                <button onclick="switchAdminTab('tab-photobooth')" id="btn-tab-photobooth" class="admin-tab-btn bg-gray-100 text-gray-600 hover:bg-gray-200 whitespace-nowrap px-5 py-2 font-bold text-sm rounded-lg transition"><i class="fas fa-camera-retro mr-2"></i>Photo Layout</button>
             </div>
         </div>
 
@@ -71,6 +73,29 @@
                         </thead>
                         <tbody id="pendaftarList" class="divide-y divide-gray-100"></tbody>
                     </table>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow border-t-4 border-indigo-500">
+                <h2 class="text-xl font-bold text-gray-800 mb-1"><i class="fas fa-tablet-alt text-indigo-500 mr-2"></i>Perangkat Photobooth</h2>
+                <p class="text-xs text-gray-500 mb-4">Perangkat harus mendaftar dari aplikasi booth dan disetujui admin sebelum menerima antrean.</p>
+                <div id="photoboothDeviceList" class="space-y-2"></div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow border-t-4 border-emerald-500">
+                <h2 class="text-xl font-bold text-gray-800 mb-1"><i class="fas fa-user-check text-emerald-500 mr-2"></i>Akun Tamu Walk-in</h2>
+                <p class="text-xs text-gray-500 mb-4">Buat profil tamu dari tab antrean/POS. Email dipakai untuk mengirim hasil foto ke galeri pelanggan.</p>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <form id="photoboothGuestForm" class="space-y-3">
+                            <input id="photoboothGuestName" type="text" maxlength="80" required placeholder="Nama tamu" class="w-full border border-gray-300 rounded-lg p-2 text-sm">
+                            <input id="photoboothGuestEmail" type="email" maxlength="254" required placeholder="Email akun tamu" class="w-full border border-gray-300 rounded-lg p-2 text-sm">
+                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg px-4 py-2 text-sm font-bold">Buat akun tamu & izinkan foto</button>
+                        </form>
+                        <p id="photoboothGuestStatus" class="mt-2 text-xs text-gray-500" role="status"></p>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-800 mb-3">Tamu walk-in yang terdaftar</h3>
+                        <div id="photoboothAuthorizedGuestList" class="space-y-2 max-h-[360px] overflow-y-auto"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -259,13 +284,234 @@
                         <textarea id="setPromoText" rows="2" class="w-full border border-gray-300 rounded-lg p-2 bg-gray-50 focus:ring-2 focus:ring-indigo-500"></textarea>
                     </div>
                     <div class="md:col-span-2 p-4 bg-purple-50 border border-purple-200 rounded-xl shadow-inner mt-2">
-                        <label class="block text-xs font-bold text-purple-800 mb-1"><i class="fas fa-camera-retro mr-1"></i> Link Embed Live Gallery (LumaBooth)</label>
-                        <input type="url" id="setLumaBoothUrl" class="w-full border border-purple-300 rounded-lg p-2 bg-white focus:ring-2 focus:ring-purple-500 text-sm">
+                        <label class="block text-xs font-bold text-purple-800 mb-1"><i class="fas fa-camera-retro mr-1"></i> Link Embed Live Gallery Global (Fallback Default)</label>
+                        <input type="url" id="setLumaBoothUrl" class="w-full border border-purple-300 rounded-lg p-2 bg-white focus:ring-2 focus:ring-purple-500 text-sm" placeholder="https://...">
+                        <p class="text-[11px] text-purple-700 mt-1">Digunakan sebagai default di dasbor pelanggan jika belum ada event aktif dengan link embed di tab <strong>Event &amp; Pop-up</strong>.</p>
                     </div>
                     <div class="md:col-span-2 text-right mt-4">
                         <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition">Simpan Pengaturan Web</button>
                     </div>
                 </form>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB EVENT & POP-UP                         -->
+        <!-- ========================================== -->
+        <div id="tab-event" class="admin-tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow border-t-4 border-purple-600">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-800"><i class="fas fa-calendar-check text-purple-600 mr-2"></i>Manajemen Event, Pop-up &amp; Live Gallery</h2>
+                        <p class="text-xs text-gray-500 mt-1">Event yang <strong>sedang berlangsung</strong> memunculkan pop-up otomatis di beranda. Setelah berakhir, kartu event &amp; galeri tetap tampil di Hero dan dasbor selama <strong>3 / 5 / 7 hari</strong>.</p>
+                    </div>
+                    <button type="button" id="btnResetEventFormTop" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-4 py-2 rounded-lg text-sm shadow whitespace-nowrap transition">
+                        <i class="fas fa-plus mr-1"></i> Event Baru
+                    </button>
+                </div>
+
+                <!-- Ringkasan Status -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-6" id="eventSummaryBar">
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 text-center">
+                        <div class="text-lg font-extrabold text-gray-800" id="evtCountTotal">0</div>
+                        <div class="text-[11px] font-semibold text-gray-500">Total</div>
+                    </div>
+                    <div class="bg-red-50 border border-red-200 rounded-xl p-3 text-center">
+                        <div class="text-lg font-extrabold text-red-600" id="evtCountOngoing">0</div>
+                        <div class="text-[11px] font-semibold text-red-700">Berlangsung</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center">
+                        <div class="text-lg font-extrabold text-amber-600" id="evtCountEnded">0</div>
+                        <div class="text-[11px] font-semibold text-amber-700">Masa Tayang</div>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-center">
+                        <div class="text-lg font-extrabold text-blue-600" id="evtCountUpcoming">0</div>
+                        <div class="text-[11px] font-semibold text-blue-700">Akan Datang</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center col-span-2 sm:col-span-1">
+                        <div class="text-lg font-extrabold text-slate-600" id="evtCountArchived">0</div>
+                        <div class="text-[11px] font-semibold text-slate-600">Arsip</div>
+                    </div>
+                </div>
+
+                <!-- Form Tambah / Edit Event -->
+                <form id="eventForm" class="bg-purple-50/50 border border-purple-200 rounded-2xl p-5 mb-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-purple-200/70 pb-3">
+                        <h3 id="eventFormTitle" class="font-bold text-purple-900 text-base"><i class="fas fa-plus-circle mr-1.5"></i>Tambah Event Baru</h3>
+                        <button type="button" id="btnCancelEditEvent" class="hidden text-xs font-bold text-gray-600 hover:text-red-600 bg-white border border-gray-200 px-3 py-1.5 rounded-lg transition">Batal Edit</button>
+                    </div>
+                    <input type="hidden" id="evtId">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Nama Event <span class="text-red-500">*</span></label>
+                            <input type="text" id="evtNama" required maxlength="100" placeholder="Cth: Expo UMKM Asahan 2026" class="w-full border border-gray-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-purple-500 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Lokasi Event</label>
+                            <input type="text" id="evtLokasi" maxlength="120" placeholder="Cth: Alun-Alun Kisaran / Stand B3" class="w-full border border-gray-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-purple-500 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Tanggal Mulai <span class="text-red-500">*</span></label>
+                            <input type="date" id="evtMulai" required class="w-full border border-gray-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-purple-500 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Tanggal Selesai <span class="text-red-500">*</span></label>
+                            <input type="date" id="evtSelesai" required class="w-full border border-gray-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-purple-500 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Batas Tampil Galeri &amp; Hero Setelah Berakhir</label>
+                            <select id="evtRetention" class="w-full border border-gray-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-purple-500 text-sm font-semibold">
+                                <option value="3">3 Hari setelah selesai</option>
+                                <option value="5" selected>5 Hari setelah selesai</option>
+                                <option value="7">7 Hari setelah selesai</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Mode Status Tampil</label>
+                            <select id="evtStatusOverride" class="w-full border border-gray-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-purple-500 text-sm">
+                                <option value="auto">Otomatis (Ikuti Tanggal)</option>
+                                <option value="ongoing">Paksa Sedang Berlangsung</option>
+                                <option value="ended">Paksa Berakhir (Tampil sesuai durasi)</option>
+                                <option value="archived">Arsipkan / Sembunyikan</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Gambar Pop-up &amp; Banner Hero (Upload atau tempel URL)</label>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="url" id="evtBannerUrl" placeholder="https://res.cloudinary.com/..." class="w-full border border-gray-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-purple-500 text-sm">
+                                <div class="flex gap-2">
+                                    <button type="button" id="btnUploadEventBanner" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-4 py-2.5 rounded-lg shadow whitespace-nowrap text-sm transition"><i class="fas fa-cloud-upload-alt mr-1"></i>Upload</button>
+                                    <button type="button" id="btnClearEventBanner" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold px-3 py-2.5 rounded-lg text-sm transition" title="Hapus gambar"><i class="fas fa-times"></i></button>
+                                </div>
+                            </div>
+                            <div id="evtBannerPreviewWrap" class="hidden mt-2 flex items-center gap-3 bg-white p-2 rounded-xl border border-gray-200">
+                                <img id="evtBannerPreview" src="" alt="Preview banner event" class="h-16 w-28 object-cover rounded-lg border border-gray-100 bg-gray-100">
+                                <span class="text-xs text-gray-500">Pratinjau gambar pop-up &amp; kartu Hero</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Link Embed Live Gallery (LumaBooth / Web Gallery)</label>
+                            <input type="url" id="evtEmbedUrl" placeholder="https://..." class="w-full border border-gray-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-purple-500 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Link Info Event Eksternal (Opsional)</label>
+                            <input type="url" id="evtInfoUrl" placeholder="Kosongkan jika cukup tampil modal info di web" class="w-full border border-gray-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-purple-500 text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Info / Deskripsi Event</label>
+                        <textarea id="evtDeskripsi" rows="3" placeholder="Tuliskan jadwal operasional booth, promo khusus di lokasi, cara ambil foto, dll." class="w-full border border-gray-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-purple-500 text-sm"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-white p-4 rounded-xl border border-purple-100">
+                        <label class="flex items-start gap-2.5 text-sm text-gray-700 cursor-pointer">
+                            <input type="checkbox" id="evtShowPopup" checked class="mt-1 accent-purple-600 w-4 h-4">
+                            <span><strong class="block text-gray-800">Tampilkan Pop-up Otomatis</strong><span class="text-xs text-gray-500">Aktif saat status event Sedang Berlangsung</span></span>
+                        </label>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-600 mb-1">Frekuensi Pop-up</label>
+                            <select id="evtPopupMode" class="w-full border border-gray-300 rounded-lg p-2 bg-gray-50 text-xs font-semibold">
+                                <option value="always">Selalu muncul tiap halaman dibuka / refresh</option>
+                                <option value="once_per_session">1× per sesi browser (tidak muncul lagi sampai tab ditutup)</option>
+                            </select>
+                        </div>
+                        <label class="flex items-start gap-2.5 text-sm text-gray-700 cursor-pointer">
+                            <input type="checkbox" id="evtShowInHero" checked class="mt-1 accent-purple-600 w-4 h-4">
+                            <span><strong class="block text-gray-800">Tampilkan Kartu di Section Hero</strong><span class="text-xs text-gray-500">Tampil saat berlangsung &amp; masa 3/5/7 hari setelah berakhir</span></span>
+                        </label>
+                        <label class="flex items-start gap-2.5 text-sm text-gray-700 cursor-pointer">
+                            <input type="checkbox" id="evtIsFeatured" class="mt-1 accent-amber-500 w-4 h-4">
+                            <span><strong class="block text-gray-800">Tandai Sebagai Event Utama (Prioritas)</strong><span class="text-xs text-gray-500">Urutan pertama di pop-up &amp; slider Hero</span></span>
+                        </label>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row justify-between items-center gap-3 pt-2">
+                        <p id="eventFormStatus" class="text-xs text-gray-500">Data tersimpan ke Firebase node <code>settings/events</code>.</p>
+                        <button type="submit" id="btnSaveEvent" class="w-full sm:w-auto bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 px-7 rounded-lg shadow-lg transition">
+                            <i class="fas fa-save mr-1.5"></i>Simpan Event
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Filter & Daftar Event -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <h3 class="font-bold text-gray-800 text-base"><i class="fas fa-list-ul text-purple-600 mr-1.5"></i>Daftar Event Terdaftar</h3>
+                    <div class="flex flex-wrap gap-1.5" id="eventFilterButtons">
+                        <button type="button" data-evt-filter="all" class="evt-filter-btn bg-purple-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">Semua</button>
+                        <button type="button" data-evt-filter="ongoing" class="evt-filter-btn bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1.5 rounded-lg text-xs font-bold transition">Berlangsung</button>
+                        <button type="button" data-evt-filter="ended" class="evt-filter-btn bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1.5 rounded-lg text-xs font-bold transition">Berakhir (Aktif)</button>
+                        <button type="button" data-evt-filter="upcoming" class="evt-filter-btn bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1.5 rounded-lg text-xs font-bold transition">Akan Datang</button>
+                        <button type="button" data-evt-filter="archived" class="evt-filter-btn bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1.5 rounded-lg text-xs font-bold transition">Arsip</button>
+                    </div>
+                </div>
+                <div id="eventAdminList" class="space-y-3">
+                    <div class="text-center text-gray-400 py-8 text-sm"><i class="fas fa-spinner fa-spin mr-2"></i>Memuat daftar event...</div>
+                </div>
+
+                <div class="mt-6 p-3.5 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 leading-relaxed">
+                    <i class="fas fa-shield-alt mr-1.5 text-blue-600"></i><strong>Catatan Firebase Rules:</strong> Agar pengunjung publik dapat melihat pop-up &amp; kartu event di Hero tanpa login, pastikan node <code>settings/events</code> di Firebase Realtime Database memiliki izin <code>".read": true</code> dan <code>".write"</code> khusus admin (<code>wawancellcomp@gmail.com</code>).
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-photobooth" class="admin-tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow border-t-4 border-pink-500">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-800"><i class="fas fa-camera-retro text-pink-500 mr-2"></i>Photo Layout Photobooth</h2>
+                        <p class="text-xs text-gray-500 mt-1">Layout tersimpan di Firebase dan otomatis digunakan aplikasi Lumabooth.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="exportPhotoboothLayouts()" class="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-bold"><i class="fas fa-download mr-1"></i>Ekspor JSON</button>
+                        <button type="button" onclick="document.getElementById('photoboothLayoutImport').click()" class="px-4 py-2 rounded-lg bg-pink-50 hover:bg-pink-100 text-pink-700 text-sm font-bold"><i class="fas fa-file-import mr-1"></i>Impor JSON</button>
+                        <input id="photoboothLayoutImport" type="file" accept=".json,application/json" class="hidden" onchange="importPhotoboothLayouts(event)">
+                    </div>
+                </div>
+                <label class="flex items-center gap-2 p-3 rounded-lg bg-pink-50 text-sm font-semibold text-pink-900 mb-5">
+                    <input type="checkbox" id="photoboothAutoUpload" checked class="accent-pink-600">
+                    Unggah hasil foto secara otomatis ke galeri dashboard pelanggan yang diizinkan
+                </label>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <form id="photoboothLayoutForm" class="space-y-3 border border-gray-200 rounded-xl p-4">
+                        <h3 id="photoboothLayoutFormTitle" class="font-bold text-gray-800">Buat layout baru</h3>
+                        <input id="photoboothLayoutName" type="text" maxlength="60" required placeholder="Nama layout" class="w-full border border-gray-300 rounded-lg p-2 text-sm">
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="text-xs font-bold text-gray-600">Gaya dasar
+                                <select id="photoboothLayoutPreset" class="mt-1 w-full border border-gray-300 rounded-lg p-2 text-sm font-normal">
+                                    <option value="watercolor">Watercolor</option><option value="neon">Neon</option><option value="classic">Classic</option><option value="gold">Gold</option>
+                                </select>
+                            </label>
+                            <label class="text-xs font-bold text-gray-600">Jumlah foto
+                                <select id="photoboothLayoutSlots" class="mt-1 w-full border border-gray-300 rounded-lg p-2 text-sm font-normal">
+                                    <option value="2">2 foto</option><option value="3">3 foto</option><option value="4" selected>4 foto</option><option value="5">5 foto</option><option value="6">6 foto</option>
+                                </select>
+                            </label>
+                        </div>
+                        <input id="photoboothLayoutFooter" type="text" maxlength="40" placeholder="Teks bawah strip (contoh: Share)" class="w-full border border-gray-300 rounded-lg p-2 text-sm">
+                        <div class="flex gap-2">
+                            <input id="photoboothLayoutOverlayUrl" type="url" placeholder="URL overlay PNG (opsional)" class="w-full border border-gray-300 rounded-lg p-2 text-sm">
+                            <button type="button" onclick="uploadPhotoboothLayoutOverlay()" class="shrink-0 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-3 rounded-lg text-xs font-bold">Upload banyak overlay</button>
+                            <input id="photoboothLayoutOverlayFiles" type="file" accept="image/png,image/webp,image/jpeg" multiple class="hidden" onchange="handlePhotoboothLayoutOverlayFiles(event)">
+                        </div>
+                        <p class="text-[11px] text-gray-500">Nama dan gaya dibaca dari nama/warna file; jumlah foto dideteksi dari lubang transparan overlay. Unggah PNG transparan agar deteksi jumlah foto akurat.</p>
+                        <div class="flex justify-center rounded-lg bg-gray-50 p-3">
+                            <canvas id="photoboothLayoutPreview" width="260" height="720" class="h-56 w-auto rounded shadow"></canvas>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="submit" class="flex-1 bg-pink-600 hover:bg-pink-700 text-white rounded-lg p-2.5 font-bold text-sm">Simpan layout</button>
+                            <button type="button" id="photoboothLayoutCancelEdit" onclick="resetPhotoboothLayoutForm()" class="hidden px-4 rounded-lg bg-gray-100 font-bold text-sm">Batal edit</button>
+                        </div>
+                        <p id="photoboothLayoutStatus" class="text-xs text-gray-500" role="status"></p>
+                    </form>
+                    <div>
+                        <h3 class="font-bold text-gray-800 mb-3">Layout tersimpan</h3>
+                        <div id="photoboothLayoutList" class="space-y-2 max-h-[440px] overflow-y-auto"></div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -282,6 +528,7 @@
                     <span class="absolute left-3 top-3 text-gray-400"><i class="fab fa-whatsapp"></i></span>
                     <input type="tel" id="offWA" placeholder="Nomor WA (contoh: 0812...)" required class="w-full border border-gray-300 rounded-lg p-3 pl-10 bg-gray-50 focus:bg-white transition text-sm">
                 </div>
+                <input type="email" id="offEmail" placeholder="Email pelanggan (wajib untuk menerima foto)" required class="w-full border border-gray-300 rounded-lg p-3 bg-gray-50 focus:bg-white transition text-sm">
                 <select id="offPaket" required class="w-full border border-gray-300 rounded-lg p-3 bg-gray-50 focus:bg-white text-gray-700 transition text-sm">
                     <option value="">Memuat Paket...</option>
                 </select>
@@ -373,6 +620,650 @@
             activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow-md');
         }
 
+        const photoboothPresets = ['watercolor', 'neon', 'classic', 'gold'];
+        const photoboothSlotCounts = [2, 3, 4, 5, 6];
+        let photoboothLayouts = {};
+        let activePhotoboothLayoutId = '';
+        let photoboothAutoUpload = true;
+        let editingPhotoboothLayoutId = null;
+        let photoboothAuthorizedGuests = {};
+        let photoboothBookingRecords = {};
+        let photoboothDevices = {};
+        let currentPhotoboothQueueSnapshot = null;
+
+        function safePhotoboothEmail(email) {
+            return email.trim().toLowerCase().replace(/[@.]/g, '_');
+        }
+
+        function normalizePhotoboothLayout(id, layout) {
+            if (!layout || typeof layout !== 'object' || Array.isArray(layout)) return null;
+            const name = typeof layout.name === 'string' ? layout.name.trim().slice(0, 60) : '';
+            const preset = photoboothPresets.includes(layout.preset) ? layout.preset : 'watercolor';
+            const slots = Number(layout.slots);
+            const footerText = typeof layout.footerText === 'string' ? layout.footerText.slice(0, 40) : 'Share';
+            const overlayUrl = typeof layout.overlayUrl === 'string' && /^(https:\/\/|data:image\/)/i.test(layout.overlayUrl)
+                ? layout.overlayUrl
+                : '';
+            if (!/^[a-zA-Z0-9_-]{1,80}$/.test(id) || !name || !photoboothSlotCounts.includes(slots)) return null;
+            return { id, name, preset, slots, footerText, overlayUrl };
+        }
+
+        function renderPhotoboothLayoutList() {
+            const list = document.getElementById('photoboothLayoutList');
+            list.replaceChildren();
+            const layouts = Object.values(photoboothLayouts);
+            if (!layouts.length) {
+                const empty = document.createElement('p');
+                empty.className = 'text-sm text-gray-400 bg-gray-50 rounded-lg p-4';
+                empty.textContent = 'Belum ada layout. Buat layout baru atau impor file JSON.';
+                list.appendChild(empty);
+                return;
+            }
+            layouts.forEach(layout => {
+                const row = document.createElement('div');
+                row.className = 'border border-gray-200 rounded-xl p-3 flex flex-wrap items-center gap-2';
+                const detail = document.createElement('div');
+                detail.className = 'min-w-[140px] flex-1';
+                const title = document.createElement('div');
+                title.className = 'font-bold text-sm text-gray-800';
+                title.textContent = layout.name;
+                const description = document.createElement('div');
+                description.className = 'text-xs text-gray-500';
+                description.textContent = `${layout.preset} · ${layout.slots} foto${layout.overlayUrl ? ' · overlay' : ''}`;
+                detail.append(title, description);
+                row.appendChild(detail);
+                if (layout.id === activePhotoboothLayoutId) {
+                    const active = document.createElement('span');
+                    active.className = 'text-[10px] font-bold text-green-700 bg-green-50 px-2 py-1 rounded-full';
+                    active.textContent = 'AKTIF';
+                    row.appendChild(active);
+                } else {
+                    const activate = document.createElement('button');
+                    activate.type = 'button';
+                    activate.className = 'text-xs font-bold text-green-700 bg-green-50 hover:bg-green-100 px-3 py-2 rounded-lg';
+                    activate.textContent = 'Aktifkan';
+                    activate.addEventListener('click', () => savePhotoboothSettings(layout.id));
+                    row.appendChild(activate);
+                }
+                const edit = document.createElement('button');
+                edit.type = 'button';
+                edit.className = 'text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-2 rounded-lg';
+                edit.textContent = 'Edit';
+                edit.addEventListener('click', () => editPhotoboothLayout(layout));
+                row.appendChild(edit);
+                const removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.className = 'text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 px-3 py-2 rounded-lg';
+                removeButton.textContent = 'Hapus';
+                removeButton.addEventListener('click', () => deletePhotoboothLayout(layout.id));
+                row.appendChild(removeButton);
+                list.appendChild(row);
+            });
+        }
+
+        onValue(ref(db, 'settings/photobooth'), (snap) => {
+            const data = snap.exists() ? snap.val() : {};
+            const layouts = {};
+            Object.entries(data.layouts || {}).forEach(([id, layout]) => {
+                const normalized = normalizePhotoboothLayout(id, layout);
+                if (normalized) layouts[id] = normalized;
+            });
+            photoboothLayouts = layouts;
+            activePhotoboothLayoutId = layouts[data.activeLayoutId] ? data.activeLayoutId : (Object.keys(layouts)[0] || '');
+            photoboothAutoUpload = data.autoUpload !== false;
+            document.getElementById('photoboothAutoUpload').checked = photoboothAutoUpload;
+            renderPhotoboothLayoutList();
+            photoboothDevices = data.devices && typeof data.devices === 'object' ? data.devices : {};
+            renderPhotoboothDeviceList();
+            if (currentPhotoboothQueueSnapshot) renderPhotoboothQueue(currentPhotoboothQueueSnapshot);
+            const authorized = {};
+            Object.entries(data.authorizedGuests || {}).forEach(([key, value]) => {
+                if (!value || typeof value.email !== 'string' || typeof value.name !== 'string') return;
+                authorized[key] = { ...value, email: value.email.trim(), name: value.name.trim() };
+            });
+            photoboothAuthorizedGuests = authorized;
+            renderPhotoboothAuthorizedGuestList();
+        }, (error) => {
+            console.error('Could not load Photobooth settings:', error);
+            document.getElementById('photoboothLayoutStatus').textContent = 'Gagal memuat pengaturan Photobooth dari Firebase.';
+        });
+
+        async function savePhotoboothSettings(activeId = activePhotoboothLayoutId) {
+            const status = document.getElementById('photoboothLayoutStatus');
+            const layouts = Object.fromEntries(Object.entries(photoboothLayouts).map(([id, layout]) => [id, {
+                name: layout.name,
+                preset: layout.preset,
+                slots: layout.slots,
+                footerText: layout.footerText,
+                overlayUrl: layout.overlayUrl
+            }]));
+            try {
+                await update(ref(db, 'settings/photobooth'), {
+                    layouts,
+                    activeLayoutId: layouts[activeId] ? activeId : (Object.keys(layouts)[0] || ''),
+                    autoUpload: document.getElementById('photoboothAutoUpload').checked
+                });
+                status.textContent = 'Pengaturan berhasil disimpan dan tersinkron ke aplikasi Photobooth.';
+                return true;
+            } catch (error) {
+                console.error('Could not save Photobooth settings:', error);
+                status.textContent = `Gagal menyimpan: ${error.message || 'periksa koneksi dan izin Firebase.'}`;
+                return false;
+            }
+        }
+
+        function editPhotoboothLayout(layout) {
+            editingPhotoboothLayoutId = layout.id;
+            document.getElementById('photoboothLayoutName').value = layout.name;
+            document.getElementById('photoboothLayoutPreset').value = layout.preset;
+            document.getElementById('photoboothLayoutSlots').value = String(layout.slots);
+            document.getElementById('photoboothLayoutFooter').value = layout.footerText;
+            document.getElementById('photoboothLayoutOverlayUrl').value = layout.overlayUrl;
+            document.getElementById('photoboothLayoutFormTitle').textContent = `Edit layout: ${layout.name}`;
+            document.getElementById('photoboothLayoutCancelEdit').classList.remove('hidden');
+            document.getElementById('photoboothLayoutName').focus();
+            drawPhotoboothLayoutPreview();
+        }
+
+        function drawPhotoboothLayoutPreview() {
+            const canvas = document.getElementById('photoboothLayoutPreview');
+            const ctx = canvas.getContext('2d');
+            const preset = document.getElementById('photoboothLayoutPreset').value;
+            const slots = Number(document.getElementById('photoboothLayoutSlots').value);
+            const backgrounds = {
+                watercolor: ['#f0abfc', '#7dd3fc', '#fde68a'],
+                neon: ['#1e1b4b', '#4c1d95', '#0f172a'],
+                classic: ['#fff', '#f3f4f6', '#fff'],
+                gold: ['#1c1917', '#44403c', '#1c1917']
+            };
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            (backgrounds[preset] || backgrounds.classic).forEach((color, index, colors) => {
+                gradient.addColorStop(index / (colors.length - 1), color);
+            });
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            const padding = 22;
+            const gap = 9;
+            const slotHeight = (canvas.height * 0.82 - gap * (slots - 1)) / slots;
+            const colors = ['#7fa63e', '#4393b8', '#f7ce46', '#b5529c', '#8b5cf6', '#f97316'];
+            for (let index = 0; index < slots; index++) {
+                ctx.fillStyle = colors[index];
+                ctx.fillRect(padding, 18 + index * (slotHeight + gap), canvas.width - padding * 2, slotHeight);
+                ctx.fillStyle = '#111827';
+                ctx.font = 'bold 22px sans-serif';
+                ctx.fillText(String(index + 1), canvas.width - padding - 16, 18 + index * (slotHeight + gap) + slotHeight - 10);
+            }
+            ctx.fillStyle = preset === 'neon' ? '#38bdf8' : preset === 'gold' ? '#facc15' : '#cc2b67';
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 22px sans-serif';
+            ctx.fillText(document.getElementById('photoboothLayoutFooter').value || 'Share', canvas.width / 2, canvas.height * 0.91);
+            ctx.textAlign = 'left';
+        }
+
+        window.resetPhotoboothLayoutForm = function() {
+            editingPhotoboothLayoutId = null;
+            document.getElementById('photoboothLayoutForm').reset();
+            document.getElementById('photoboothLayoutSlots').value = '4';
+            document.getElementById('photoboothLayoutFormTitle').textContent = 'Buat layout baru';
+            document.getElementById('photoboothLayoutCancelEdit').classList.add('hidden');
+            drawPhotoboothLayoutPreview();
+        };
+
+        ['photoboothLayoutPreset', 'photoboothLayoutSlots', 'photoboothLayoutFooter'].forEach(id => {
+            document.getElementById(id).addEventListener('input', drawPhotoboothLayoutPreview);
+            document.getElementById(id).addEventListener('change', drawPhotoboothLayoutPreview);
+        });
+        drawPhotoboothLayoutPreview();
+
+        document.getElementById('photoboothLayoutForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const id = editingPhotoboothLayoutId || `layout_${Date.now()}`;
+            const layout = normalizePhotoboothLayout(id, {
+                name: document.getElementById('photoboothLayoutName').value,
+                preset: document.getElementById('photoboothLayoutPreset').value,
+                slots: Number(document.getElementById('photoboothLayoutSlots').value),
+                footerText: document.getElementById('photoboothLayoutFooter').value || 'Share',
+                overlayUrl: document.getElementById('photoboothLayoutOverlayUrl').value.trim()
+            });
+            if (!layout) {
+                document.getElementById('photoboothLayoutStatus').textContent = 'Data layout tidak valid.';
+                return;
+            }
+            photoboothLayouts[id] = layout;
+            const activeId = activePhotoboothLayoutId || id;
+            if (await savePhotoboothSettings(activeId)) {
+                activePhotoboothLayoutId = activeId;
+                resetPhotoboothLayoutForm();
+                renderPhotoboothLayoutList();
+            }
+        });
+
+        async function deletePhotoboothLayout(id) {
+            if (!confirm('Hapus layout ini?')) return;
+            delete photoboothLayouts[id];
+            const activeId = activePhotoboothLayoutId === id ? (Object.keys(photoboothLayouts)[0] || '') : activePhotoboothLayoutId;
+            if (await savePhotoboothSettings(activeId)) {
+                activePhotoboothLayoutId = activeId;
+                renderPhotoboothLayoutList();
+                if (editingPhotoboothLayoutId === id) resetPhotoboothLayoutForm();
+            }
+        }
+
+        window.exportPhotoboothLayouts = function() {
+            const data = {
+                version: 1,
+                activeLayoutId: activePhotoboothLayoutId,
+                autoUpload: document.getElementById('photoboothAutoUpload').checked,
+                layouts: Object.values(photoboothLayouts)
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'photobooth-layouts.json';
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        };
+
+        window.importPhotoboothLayouts = async function(event) {
+            const file = event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                document.getElementById('photoboothLayoutStatus').textContent = 'File JSON melebihi batas 2 MB.';
+                return;
+            }
+            try {
+                const imported = JSON.parse(await file.text());
+                const entries = Array.isArray(imported) ? imported : imported.layouts;
+                if (!Array.isArray(entries)) throw new Error('Struktur JSON harus berupa array "layouts".');
+                const nextLayouts = {};
+                entries.forEach((layout, index) => {
+                    const id = typeof layout.id === 'string' ? layout.id : `layout_import_${Date.now()}_${index}`;
+                    const normalized = normalizePhotoboothLayout(id, layout);
+                    if (!normalized) throw new Error(`Layout nomor ${index + 1} tidak valid.`);
+                    nextLayouts[id] = normalized;
+                });
+                if (!Object.keys(nextLayouts).length) throw new Error('File tidak berisi layout.');
+                photoboothLayouts = nextLayouts;
+                const requestedActive = imported.activeLayoutId;
+                activePhotoboothLayoutId = nextLayouts[requestedActive] ? requestedActive : Object.keys(nextLayouts)[0];
+                if (typeof imported.autoUpload === 'boolean') document.getElementById('photoboothAutoUpload').checked = imported.autoUpload;
+                if (await savePhotoboothSettings(activePhotoboothLayoutId)) renderPhotoboothLayoutList();
+            } catch (error) {
+                document.getElementById('photoboothLayoutStatus').textContent = `Impor gagal: ${error.message}`;
+            }
+        };
+
+        window.uploadPhotoboothLayoutOverlay = function() {
+            document.getElementById('photoboothLayoutOverlayFiles').click();
+        };
+
+        function inferPhotoboothLayoutPreset(fileName, imageData) {
+            const name = fileName.toLowerCase().replace(/[_-]+/g, ' ');
+            if (/\b(neon|cyber|glow|party)\b/.test(name)) return 'neon';
+            if (/\b(gold|royal|glam|luxury)\b/.test(name)) return 'gold';
+            if (/\b(classic|minimal|white|simple)\b/.test(name)) return 'classic';
+
+            let red = 0;
+            let green = 0;
+            let blue = 0;
+            let samples = 0;
+            for (let index = 0; index < imageData.data.length; index += 4 * 8) {
+                if (imageData.data[index + 3] < 128) continue;
+                red += imageData.data[index];
+                green += imageData.data[index + 1];
+                blue += imageData.data[index + 2];
+                samples++;
+            }
+            if (!samples) return 'watercolor';
+            red /= samples;
+            green /= samples;
+            blue /= samples;
+            const brightness = (red + green + blue) / 3;
+            if (red > green * 1.08 && green > blue * 1.08 && red > 100) return 'gold';
+            if (Math.max(red, green, blue) - Math.min(red, green, blue) > 85 && brightness < 180) return 'neon';
+            if (brightness > 215 && Math.max(red, green, blue) - Math.min(red, green, blue) < 35) return 'classic';
+            return 'watercolor';
+        }
+
+        function detectPhotoboothLayoutSlots(imageData, width, height) {
+            const pixelCount = width * height;
+            const exterior = new Uint8Array(pixelCount);
+            const queue = new Int32Array(pixelCount);
+            let head = 0;
+            let tail = 0;
+            const addIfTransparent = (index) => {
+                if (exterior[index] || imageData.data[index * 4 + 3] >= 32) return;
+                exterior[index] = 1;
+                queue[tail++] = index;
+            };
+            for (let x = 0; x < width; x++) {
+                addIfTransparent(x);
+                addIfTransparent((height - 1) * width + x);
+            }
+            for (let y = 0; y < height; y++) {
+                addIfTransparent(y * width);
+                addIfTransparent(y * width + width - 1);
+            }
+            while (head < tail) {
+                const index = queue[head++];
+                const x = index % width;
+                const y = Math.floor(index / width);
+                if (x > 0) addIfTransparent(index - 1);
+                if (x + 1 < width) addIfTransparent(index + 1);
+                if (y > 0) addIfTransparent(index - width);
+                if (y + 1 < height) addIfTransparent(index + width);
+            }
+
+            const visited = new Uint8Array(pixelCount);
+            const componentQueue = new Int32Array(pixelCount);
+            const slots = [];
+            for (let start = 0; start < pixelCount; start++) {
+                if (visited[start] || exterior[start] || imageData.data[start * 4 + 3] >= 32) continue;
+                let componentHead = 0;
+                let componentTail = 0;
+                let minX = width;
+                let maxX = 0;
+                let minY = height;
+                let maxY = 0;
+                visited[start] = 1;
+                componentQueue[componentTail++] = start;
+                while (componentHead < componentTail) {
+                    const index = componentQueue[componentHead++];
+                    const x = index % width;
+                    const y = Math.floor(index / width);
+                    minX = Math.min(minX, x);
+                    maxX = Math.max(maxX, x);
+                    minY = Math.min(minY, y);
+                    maxY = Math.max(maxY, y);
+                    const neighbors = [
+                        x > 0 ? index - 1 : -1,
+                        x + 1 < width ? index + 1 : -1,
+                        y > 0 ? index - width : -1,
+                        y + 1 < height ? index + width : -1
+                    ];
+                    neighbors.forEach((neighbor) => {
+                        if (neighbor < 0 || visited[neighbor] || exterior[neighbor] || imageData.data[neighbor * 4 + 3] >= 32) return;
+                        visited[neighbor] = 1;
+                        componentQueue[componentTail++] = neighbor;
+                    });
+                }
+                const boxWidth = maxX - minX + 1;
+                const boxHeight = maxY - minY + 1;
+                if (
+                    componentTail >= pixelCount * 0.003 &&
+                    boxWidth >= width * 0.2 &&
+                    boxHeight >= height * 0.025 &&
+                    boxHeight <= height * 0.75
+                ) slots.push({ y: minY, height: boxHeight });
+            }
+            return slots.sort((a, b) => a.y - b.y).length;
+        }
+
+        async function inspectPhotoboothOverlay(file) {
+            const bitmap = await createImageBitmap(file);
+            try {
+                const scale = Math.min(1, 160 / bitmap.width, 600 / bitmap.height);
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+                canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+                const context = canvas.getContext('2d', { willReadFrequently: true });
+                context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+                const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+                const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+                const name = baseName.slice(0, 60) || `Layout ${Date.now()}`;
+                const filenameCount = file.name.match(/(?:^|[\s_-])([2-6])\s*(?:foto|photos?|slots?|frames?)(?:$|[\s_.-])/i);
+                const detectedCount = detectPhotoboothLayoutSlots(imageData, canvas.width, canvas.height);
+                const slots = photoboothSlotCounts.includes(detectedCount)
+                    ? detectedCount
+                    : filenameCount
+                        ? Number(filenameCount[1])
+                        : 4;
+                return {
+                    name,
+                    preset: inferPhotoboothLayoutPreset(file.name, imageData),
+                    slots,
+                    countWasDetected: photoboothSlotCounts.includes(detectedCount)
+                };
+            } finally {
+                bitmap.close();
+            }
+        }
+
+        async function uploadPhotoboothOverlayFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('upload_preset', 'photobooth');
+            const response = await fetch('https://api.cloudinary.com/v1_1/y2k0oqrl/image/upload', {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+            if (!response.ok || !result.secure_url) {
+                throw new Error(result.error && result.error.message ? result.error.message : 'Cloudinary menolak file.');
+            }
+            return result.secure_url;
+        }
+
+        window.handlePhotoboothLayoutOverlayFiles = async function(event) {
+            const input = event.target;
+            const files = Array.from(input.files || []);
+            input.value = '';
+            const status = document.getElementById('photoboothLayoutStatus');
+            if (!files.length) return;
+            if (files.length > 20) {
+                status.textContent = 'Maksimal 20 overlay dalam satu kali unggah.';
+                return;
+            }
+            const invalid = files.find(file => !['image/png', 'image/webp', 'image/jpeg'].includes(file.type) || file.size > 5 * 1024 * 1024);
+            if (invalid) {
+                status.textContent = `${invalid.name}: pilih PNG, WebP, atau JPEG berukuran maksimal 5 MB per file.`;
+                return;
+            }
+
+            const addedLayouts = {};
+            const failedFiles = [];
+            let undetectedCount = 0;
+            for (let index = 0; index < files.length; index++) {
+                const file = files[index];
+                status.textContent = `Menganalisis dan mengunggah overlay ${index + 1}/${files.length}: ${file.name}`;
+                try {
+                    const metadata = await inspectPhotoboothOverlay(file);
+                    if (!metadata.countWasDetected) undetectedCount++;
+                    const overlayUrl = await uploadPhotoboothOverlayFile(file);
+                    const slug = metadata.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 48) || 'layout';
+                    const id = `layout_${slug}_${Date.now().toString(36)}_${index}`;
+                    const layout = normalizePhotoboothLayout(id, {
+                        ...metadata,
+                        footerText: 'Share',
+                        overlayUrl
+                    });
+                    if (!layout) throw new Error('Metadata layout hasil analisis tidak valid.');
+                    addedLayouts[id] = layout;
+                } catch (error) {
+                    console.error(`Could not import Photobooth overlay "${file.name}":`, error);
+                    failedFiles.push(`${file.name}: ${error.message || 'gagal diproses'}`);
+                }
+            }
+
+            if (Object.keys(addedLayouts).length) {
+                const previousLayouts = photoboothLayouts;
+                photoboothLayouts = { ...photoboothLayouts, ...addedLayouts };
+                const activeId = activePhotoboothLayoutId || Object.keys(addedLayouts)[0];
+                if (await savePhotoboothSettings(activeId)) {
+                    activePhotoboothLayoutId = activeId;
+                    renderPhotoboothLayoutList();
+                    const firstLayout = Object.values(addedLayouts)[0];
+                    document.getElementById('photoboothLayoutName').value = firstLayout.name;
+                    document.getElementById('photoboothLayoutPreset').value = firstLayout.preset;
+                    document.getElementById('photoboothLayoutSlots').value = String(firstLayout.slots);
+                    document.getElementById('photoboothLayoutOverlayUrl').value = firstLayout.overlayUrl;
+                    drawPhotoboothLayoutPreview();
+                } else {
+                    photoboothLayouts = previousLayouts;
+                    failedFiles.push('Layout terunggah ke Cloudinary, tetapi gagal disimpan ke Firebase.');
+                }
+            }
+
+            const importedCount = Object.keys(addedLayouts).length;
+            const notes = [];
+            if (undetectedCount) notes.push(`${undetectedCount} jumlah foto tidak terdeteksi dari lubang transparan; nama file atau nilai 4 digunakan`);
+            if (failedFiles.length) notes.push(`Gagal: ${failedFiles.join('; ')}`);
+            if (importedCount && !failedFiles.length && !undetectedCount) {
+                status.textContent = `${importedCount} layout otomatis dibuat dan disimpan.`;
+            } else if (importedCount || notes.length) {
+                status.textContent = `${importedCount} layout berhasil dibuat. ${notes.join('. ')}`;
+            }
+        };
+
+        document.getElementById('photoboothAutoUpload').addEventListener('change', () => {
+            savePhotoboothSettings();
+        });
+
+        function renderPhotoboothDeviceList() {
+            const list = document.getElementById('photoboothDeviceList');
+            if (!list) return;
+            list.replaceChildren();
+            const devices = Object.entries(photoboothDevices);
+            if (!devices.length) {
+                const empty = document.createElement('p');
+                empty.className = 'text-sm text-gray-400 bg-gray-50 rounded-lg p-4';
+                empty.textContent = 'Belum ada perangkat yang mendaftar.';
+                list.appendChild(empty);
+                return;
+            }
+            devices.forEach(([id, device]) => {
+                if (!device || typeof device !== 'object') return;
+                const row = document.createElement('div');
+                row.className = 'flex flex-wrap items-center gap-3 border border-gray-200 rounded-xl p-3';
+                const info = document.createElement('div');
+                info.className = 'min-w-[180px] flex-1';
+                const name = document.createElement('div');
+                name.className = 'font-bold text-sm text-gray-800';
+                name.textContent = device.name || 'Photobooth tanpa nama';
+                const meta = document.createElement('div');
+                meta.className = 'text-xs text-gray-500';
+                meta.textContent = `ID ${id.slice(0, 10)} · ${device.status === 'approved' ? 'Disetujui' : 'Menunggu persetujuan'}`;
+                info.append(name, meta);
+                row.appendChild(info);
+                if (device.status === 'approved') {
+                    const approved = document.createElement('span');
+                    approved.className = 'rounded-full bg-green-50 px-3 py-1 text-xs font-bold text-green-700';
+                    approved.textContent = 'DISETUJUI';
+                    row.appendChild(approved);
+                    const revoke = document.createElement('button');
+                    revoke.type = 'button';
+                    revoke.className = 'rounded-lg bg-red-50 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-100';
+                    revoke.textContent = 'Cabut persetujuan';
+                    revoke.addEventListener('click', () => setPhotoboothDeviceStatus(id, 'pending'));
+                    row.appendChild(revoke);
+                } else {
+                    const approve = document.createElement('button');
+                    approve.type = 'button';
+                    approve.className = 'rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700';
+                    approve.textContent = 'Setujui perangkat';
+                    approve.addEventListener('click', () => setPhotoboothDeviceStatus(id, 'approved'));
+                    row.appendChild(approve);
+                }
+                list.appendChild(row);
+            });
+        }
+
+        async function setPhotoboothDeviceStatus(id, status) {
+            try {
+                await update(ref(db, `settings/photobooth/devices/${id}`), {
+                    status,
+                    reviewedAt: Date.now()
+                });
+            } catch (error) {
+                console.error('Could not update Photobooth device approval:', error);
+                document.getElementById('photoboothGuestStatus').textContent = `Gagal memperbarui perangkat: ${error.message}`;
+            }
+        }
+
+        function renderPhotoboothAuthorizedGuestList() {
+            const list = document.getElementById('photoboothAuthorizedGuestList');
+            list.replaceChildren();
+            const entries = Object.entries(photoboothAuthorizedGuests).filter(([, guest]) => guest.source === 'walk-in');
+            if (!entries.length) {
+                const empty = document.createElement('p');
+                empty.className = 'text-sm text-gray-400 bg-gray-50 rounded-lg p-4';
+                empty.textContent = 'Belum ada akun tamu walk-in.';
+                list.appendChild(empty);
+                return;
+            }
+            entries.forEach(([key, guest]) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2 border border-gray-200 rounded-xl p-3';
+                const info = document.createElement('div');
+                info.className = 'min-w-0 flex-1';
+                const name = document.createElement('div');
+                name.className = 'font-bold text-sm text-gray-800 truncate';
+                name.textContent = guest.name;
+                const email = document.createElement('div');
+                email.className = 'text-xs text-gray-500 truncate';
+                email.textContent = guest.email;
+                const source = document.createElement('div');
+                source.className = 'text-[10px] text-emerald-700';
+                source.textContent = guest.source === 'walk-in' ? 'Akun tamu' : 'Booking';
+                info.append(name, email, source);
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 px-3 py-2 rounded-lg';
+                remove.textContent = 'Cabut izin';
+                remove.addEventListener('click', () => removePhotoboothAuthorizedGuest(key));
+                row.append(info, remove);
+                list.appendChild(row);
+            });
+        }
+
+        async function addPhotoboothAuthorizedGuest(email, name, metadata = {}) {
+            const normalizedEmail = email.trim().toLowerCase();
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || !name.trim()) {
+                throw new Error('Nama dan alamat email yang valid wajib diisi.');
+            }
+            const key = safePhotoboothEmail(normalizedEmail);
+            const guest = {
+                email: normalizedEmail,
+                name: name.trim().slice(0, 80),
+                source: metadata.source || 'walk-in',
+                bookingId: metadata.bookingId || '',
+                addedAt: Date.now()
+            };
+            await set(ref(db, `settings/photobooth/authorizedGuests/${key}`), guest);
+            await update(ref(db, `users/${key}`), {
+                email: normalizedEmail,
+                nama: guest.name,
+                isPhotoboothGuest: guest.source === 'walk-in'
+            });
+        }
+
+        document.getElementById('photoboothGuestForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const status = document.getElementById('photoboothGuestStatus');
+            const name = document.getElementById('photoboothGuestName').value;
+            const email = document.getElementById('photoboothGuestEmail').value;
+            try {
+                await addPhotoboothAuthorizedGuest(email, name, { source: 'walk-in' });
+                event.target.reset();
+                status.textContent = `Akun tamu ${name.trim()} berhasil dibuat dan diizinkan mengambil foto.`;
+            } catch (error) {
+                console.error('Could not create the walk-in guest account:', error);
+                status.textContent = `Gagal membuat akun tamu: ${error.message}`;
+            }
+        });
+
+        async function removePhotoboothAuthorizedGuest(key) {
+            if (!confirm('Cabut izin photobooth untuk pelanggan ini?')) return;
+            try {
+                await remove(ref(db, `settings/photobooth/authorizedGuests/${key}`));
+            } catch (error) {
+                console.error('Could not revoke Photobooth access:', error);
+                document.getElementById('photoboothGuestStatus').textContent = `Gagal mencabut izin: ${error.message}`;
+            }
+        }
+
         // ==========================================
         // 0. PENGATURAN GLOBAL DASBOR & WEB
         // ==========================================
@@ -404,7 +1295,7 @@
                 rewardType: document.getElementById('setRewardType').value,
                 rewardValue: document.getElementById('setRewardValue').value.trim()
             };
-            await set(ref(db, 'settings/global'), data);
+            await update(ref(db, 'settings/global'), data);
             alert("Pengaturan Global Berhasil Disimpan!");
         });
 
@@ -421,6 +1312,425 @@
                     document.getElementById('setBannerUrl').value = result.info.secure_url;
                 }
             }).open();
+        });
+
+        // ==========================================
+        // 0B. MANAJEMEN EVENT, POP-UP & LIVE GALLERY
+        // ==========================================
+        let allAdminEvents = {};
+        let currentEventFilter = 'all';
+
+        function parseLocalDateStart(dateStr) {
+            if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d, 0, 0, 0, 0);
+        }
+
+        function parseLocalDateEnd(dateStr) {
+            if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d, 23, 59, 59, 999);
+        }
+
+        function safeHttpUrl(url) {
+            if (!url || typeof url !== 'string') return '';
+            try {
+                const parsed = new URL(url.trim());
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+            } catch (_) {}
+            return '';
+        }
+
+        function formatEventDateId(dateObj) {
+            if (!dateObj) return '-';
+            return dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function computeEventState(ev) {
+            const now = new Date();
+            const start = parseLocalDateStart(ev.tanggalMulai);
+            const end = parseLocalDateEnd(ev.tanggalSelesai || ev.tanggalMulai);
+            const retention = [3, 5, 7].includes(Number(ev.retentionDays)) ? Number(ev.retentionDays) : 5;
+            let expiryDate = null;
+            if (end) {
+                expiryDate = new Date(end.getFullYear(), end.getMonth(), end.getDate() + retention, 23, 59, 59, 999);
+            }
+            const override = ev.statusOverride || 'auto';
+            let status = 'upcoming';
+            if (override === 'archived') {
+                status = 'archived';
+            } else if (override === 'ongoing') {
+                status = 'ongoing';
+            } else if (override === 'ended') {
+                status = (expiryDate && now.getTime() > expiryDate.getTime()) ? 'archived' : 'ended';
+            } else {
+                if (!start || !end) status = 'ongoing';
+                else if (now.getTime() < start.getTime()) status = 'upcoming';
+                else if (now.getTime() <= end.getTime()) status = 'ongoing';
+                else if (expiryDate && now.getTime() <= expiryDate.getTime()) status = 'ended';
+                else status = 'archived';
+            }
+            let daysLeft = 0;
+            if (expiryDate) {
+                const diffMs = expiryDate.getTime() - now.getTime();
+                daysLeft = diffMs > 0 ? Math.ceil(diffMs / (24 * 60 * 60 * 1000)) : 0;
+            }
+            return { status, start, end, retention, expiryDate, daysLeft };
+        }
+
+        function updateEventBannerPreview() {
+            const url = safeHttpUrl(document.getElementById('evtBannerUrl').value);
+            const wrap = document.getElementById('evtBannerPreviewWrap');
+            const img = document.getElementById('evtBannerPreview');
+            if (url) {
+                img.src = url;
+                wrap.classList.remove('hidden');
+            } else {
+                img.src = '';
+                wrap.classList.add('hidden');
+            }
+        }
+
+        function resetEventForm() {
+            const form = document.getElementById('eventForm');
+            if (!form) return;
+            form.reset();
+            document.getElementById('evtId').value = '';
+            document.getElementById('evtRetention').value = '5';
+            document.getElementById('evtStatusOverride').value = 'auto';
+            document.getElementById('evtPopupMode').value = 'always';
+            document.getElementById('evtShowPopup').checked = true;
+            document.getElementById('evtShowInHero').checked = true;
+            document.getElementById('evtIsFeatured').checked = false;
+            document.getElementById('eventFormTitle').innerHTML = '<i class="fas fa-plus-circle mr-1.5"></i>Tambah Event Baru';
+            document.getElementById('btnSaveEvent').innerHTML = '<i class="fas fa-save mr-1.5"></i>Simpan Event';
+            document.getElementById('btnCancelEditEvent').classList.add('hidden');
+            document.getElementById('eventFormStatus').textContent = 'Data tersimpan ke Firebase node settings/events.';
+            updateEventBannerPreview();
+        }
+
+        function fillEventForm(id, ev) {
+            document.getElementById('evtId').value = id;
+            document.getElementById('evtNama').value = ev.namaEvent || '';
+            document.getElementById('evtLokasi').value = ev.lokasi || '';
+            document.getElementById('evtMulai').value = ev.tanggalMulai || '';
+            document.getElementById('evtSelesai').value = ev.tanggalSelesai || ev.tanggalMulai || '';
+            document.getElementById('evtRetention').value = String([3, 5, 7].includes(Number(ev.retentionDays)) ? Number(ev.retentionDays) : 5);
+            document.getElementById('evtStatusOverride').value = ev.statusOverride || 'auto';
+            document.getElementById('evtBannerUrl').value = ev.bannerUrl || '';
+            document.getElementById('evtEmbedUrl').value = ev.embedUrl || '';
+            document.getElementById('evtInfoUrl').value = ev.infoUrl || '';
+            document.getElementById('evtDeskripsi').value = ev.deskripsi || '';
+            document.getElementById('evtShowPopup').checked = ev.showPopup !== false;
+            document.getElementById('evtPopupMode').value = ev.popupMode === 'once_per_session' ? 'once_per_session' : 'always';
+            document.getElementById('evtShowInHero').checked = ev.showInHero !== false;
+            document.getElementById('evtIsFeatured').checked = Boolean(ev.isFeatured);
+            document.getElementById('eventFormTitle').innerHTML = `<i class="fas fa-edit mr-1.5"></i>Edit Event: ${ev.namaEvent ? ev.namaEvent.replace(/[<>]/g, '') : ''}`;
+            document.getElementById('btnSaveEvent').innerHTML = '<i class="fas fa-save mr-1.5"></i>Perbarui Event';
+            document.getElementById('btnCancelEditEvent').classList.remove('hidden');
+            updateEventBannerPreview();
+            document.getElementById('eventForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function renderAdminEventList() {
+            const list = document.getElementById('eventAdminList');
+            if (!list) return;
+            list.replaceChildren();
+
+            const entries = Object.entries(allAdminEvents || {}).map(([id, ev]) => ({
+                id,
+                ev: ev || {},
+                state: computeEventState(ev || {})
+            }));
+
+            const counts = { total: entries.length, ongoing: 0, ended: 0, upcoming: 0, archived: 0 };
+            entries.forEach(item => { counts[item.state.status] = (counts[item.state.status] || 0) + 1; });
+            document.getElementById('evtCountTotal').textContent = String(counts.total);
+            document.getElementById('evtCountOngoing').textContent = String(counts.ongoing);
+            document.getElementById('evtCountEnded').textContent = String(counts.ended);
+            document.getElementById('evtCountUpcoming').textContent = String(counts.upcoming);
+            document.getElementById('evtCountArchived').textContent = String(counts.archived);
+
+            const statusOrder = { ongoing: 0, ended: 1, upcoming: 2, archived: 3 };
+            entries.sort((a, b) => {
+                if (Boolean(a.ev.isFeatured) !== Boolean(b.ev.isFeatured)) return a.ev.isFeatured ? -1 : 1;
+                if (statusOrder[a.state.status] !== statusOrder[b.state.status]) return statusOrder[a.state.status] - statusOrder[b.state.status];
+                return (b.ev.tanggalSelesai || '').localeCompare(a.ev.tanggalSelesai || '');
+            });
+
+            const filtered = currentEventFilter === 'all'
+                ? entries
+                : entries.filter(item => item.state.status === currentEventFilter);
+
+            if (!filtered.length) {
+                const empty = document.createElement('div');
+                empty.className = 'text-center text-gray-400 py-8 bg-gray-50 border border-dashed border-gray-200 rounded-xl text-sm';
+                empty.textContent = entries.length
+                    ? 'Tidak ada event pada filter status ini.'
+                    : 'Belum ada event terdaftar. Gunakan form di atas untuk menambahkan event pertama Anda.';
+                list.appendChild(empty);
+                return;
+            }
+
+            filtered.forEach(({ id, ev, state }) => {
+                const card = document.createElement('div');
+                card.className = 'border border-gray-200 rounded-2xl p-4 bg-white hover:shadow-md transition flex flex-col md:flex-row gap-4';
+
+                // Thumbnail
+                const thumbWrap = document.createElement('div');
+                thumbWrap.className = 'w-full md:w-44 h-28 rounded-xl overflow-hidden bg-gray-100 flex-shrink-0 flex items-center justify-center border border-gray-100';
+                const bannerUrl = safeHttpUrl(ev.bannerUrl);
+                if (bannerUrl) {
+                    const img = document.createElement('img');
+                    img.src = bannerUrl;
+                    img.alt = ev.namaEvent || 'Banner Event';
+                    img.className = 'w-full h-full object-cover';
+                    thumbWrap.appendChild(img);
+                } else {
+                    const icon = document.createElement('i');
+                    icon.className = 'fas fa-calendar-alt text-3xl text-gray-300';
+                    thumbWrap.appendChild(icon);
+                }
+                card.appendChild(thumbWrap);
+
+                // Content
+                const body = document.createElement('div');
+                body.className = 'flex-1 min-w-0 space-y-2';
+
+                const badges = document.createElement('div');
+                badges.className = 'flex flex-wrap items-center gap-1.5';
+
+                const statusBadge = document.createElement('span');
+                if (state.status === 'ongoing') {
+                    statusBadge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-700';
+                    statusBadge.textContent = '● SEDANG BERLANGSUNG';
+                } else if (state.status === 'ended') {
+                    statusBadge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+                    statusBadge.textContent = state.daysLeft <= 1
+                        ? `BERAKHIR · Hari terakhir (s/d ${formatEventDateId(state.expiryDate)})`
+                        : `BERAKHIR · Sisa ${state.daysLeft} hari (s/d ${formatEventDateId(state.expiryDate)})`;
+                } else if (state.status === 'upcoming') {
+                    statusBadge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-700';
+                    statusBadge.textContent = 'AKAN DATANG';
+                } else {
+                    statusBadge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-gray-200 text-gray-600';
+                    statusBadge.textContent = 'ARSIP / KEDALUWARSA';
+                }
+                badges.appendChild(statusBadge);
+
+                if (ev.isFeatured) {
+                    const feat = document.createElement('span');
+                    feat.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-yellow-100 text-yellow-800 border border-yellow-300';
+                    feat.textContent = '★ UTAMA';
+                    badges.appendChild(feat);
+                }
+                if (ev.statusOverride && ev.statusOverride !== 'auto') {
+                    const ov = document.createElement('span');
+                    ov.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
+                    ov.textContent = `Override: ${ev.statusOverride}`;
+                    badges.appendChild(ov);
+                }
+                body.appendChild(badges);
+
+                const title = document.createElement('h4');
+                title.className = 'text-base font-extrabold text-gray-900 truncate';
+                title.textContent = ev.namaEvent || '(Tanpa Nama)';
+                body.appendChild(title);
+
+                const meta = document.createElement('div');
+                meta.className = 'text-xs text-gray-600 flex flex-wrap gap-x-4 gap-y-1';
+                const dateText = document.createElement('span');
+                dateText.textContent = `📅 ${formatEventDateId(state.start)} – ${formatEventDateId(state.end)} (Retensi ${state.retention} hari)`;
+                meta.appendChild(dateText);
+                if (ev.lokasi) {
+                    const locText = document.createElement('span');
+                    locText.textContent = `📍 ${ev.lokasi}`;
+                    meta.appendChild(locText);
+                }
+                body.appendChild(meta);
+
+                const flags = document.createElement('div');
+                flags.className = 'flex flex-wrap gap-1.5 text-[11px] font-semibold';
+                const addFlag = (label, activeClass) => {
+                    const chip = document.createElement('span');
+                    chip.className = `px-2 py-0.5 rounded-lg ${activeClass}`;
+                    chip.textContent = label;
+                    flags.appendChild(chip);
+                };
+                addFlag(ev.showPopup !== false ? `Pop-up: ON (${ev.popupMode === 'once_per_session' ? '1× sesi' : 'Selalu'})` : 'Pop-up: OFF',
+                    ev.showPopup !== false ? 'bg-purple-50 text-purple-700 border border-purple-200' : 'bg-gray-100 text-gray-500');
+                addFlag(ev.showInHero !== false ? 'Hero: ON' : 'Hero: OFF',
+                    ev.showInHero !== false ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-500');
+                const embedUrl = safeHttpUrl(ev.embedUrl);
+                addFlag(embedUrl ? 'Gallery Embed: Ada' : 'Gallery Embed: Kosong',
+                    embedUrl ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-gray-100 text-gray-500');
+                body.appendChild(flags);
+
+                // Actions
+                const actions = document.createElement('div');
+                actions.className = 'flex flex-wrap gap-2 pt-2';
+
+                const mkBtn = (text, cls, onClick) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `text-xs font-bold px-3 py-1.5 rounded-lg transition ${cls}`;
+                    btn.textContent = text;
+                    btn.addEventListener('click', onClick);
+                    return btn;
+                };
+
+                actions.appendChild(mkBtn('Edit', 'bg-blue-50 hover:bg-blue-100 text-blue-700', () => fillEventForm(id, ev)));
+                actions.appendChild(mkBtn(ev.isFeatured ? 'Lepas Utama' : 'Jadikan Utama', 'bg-yellow-50 hover:bg-yellow-100 text-yellow-800', async () => {
+                    await update(ref(db, `settings/events/${id}`), { isFeatured: !ev.isFeatured, updatedAt: Date.now() });
+                }));
+                actions.appendChild(mkBtn(ev.statusOverride === 'archived' ? 'Aktifkan Otomatis' : 'Arsipkan', 'bg-gray-100 hover:bg-gray-200 text-gray-700', async () => {
+                    const nextOverride = ev.statusOverride === 'archived' ? 'auto' : 'archived';
+                    await update(ref(db, `settings/events/${id}`), { statusOverride: nextOverride, updatedAt: Date.now() });
+                }));
+                if (embedUrl) {
+                    const gLink = document.createElement('a');
+                    gLink.href = embedUrl;
+                    gLink.target = '_blank';
+                    gLink.rel = 'noopener noreferrer';
+                    gLink.className = 'text-xs font-bold px-3 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 transition';
+                    gLink.textContent = 'Buka Gallery';
+                    actions.appendChild(gLink);
+                }
+                const infoUrl = safeHttpUrl(ev.infoUrl);
+                if (infoUrl) {
+                    const iLink = document.createElement('a');
+                    iLink.href = infoUrl;
+                    iLink.target = '_blank';
+                    iLink.rel = 'noopener noreferrer';
+                    iLink.className = 'text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition';
+                    iLink.textContent = 'Link Info';
+                    actions.appendChild(iLink);
+                }
+                actions.appendChild(mkBtn('Hapus', 'bg-red-50 hover:bg-red-100 text-red-700', async () => {
+                    if (confirm(`Yakin hapus event "${ev.namaEvent || 'ini'}" secara permanen?`)) {
+                        await remove(ref(db, `settings/events/${id}`));
+                        if (document.getElementById('evtId').value === id) resetEventForm();
+                    }
+                }));
+
+                body.appendChild(actions);
+                card.appendChild(body);
+                list.appendChild(card);
+            });
+        }
+
+        onValue(ref(db, 'settings/events'), (snap) => {
+            allAdminEvents = snap.exists() ? snap.val() : {};
+            renderAdminEventList();
+        }, (error) => {
+            console.error('Gagal memuat settings/events:', error);
+            const list = document.getElementById('eventAdminList');
+            if (list) list.textContent = 'Gagal memuat daftar event dari Firebase. Periksa koneksi & izin akses.';
+        });
+
+        document.getElementById('evtBannerUrl').addEventListener('input', updateEventBannerPreview);
+        document.getElementById('btnClearEventBanner').addEventListener('click', () => {
+            document.getElementById('evtBannerUrl').value = '';
+            updateEventBannerPreview();
+        });
+        document.getElementById('btnResetEventFormTop').addEventListener('click', () => {
+            resetEventForm();
+            document.getElementById('eventForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        document.getElementById('btnCancelEditEvent').addEventListener('click', resetEventForm);
+
+        document.getElementById('btnUploadEventBanner').addEventListener('click', () => {
+            cloudinary.createUploadWidget({
+                cloudName: 'y2k0oqrl',
+                uploadPreset: 'photobooth',
+                sources: ['local', 'url', 'camera'],
+                multiple: false,
+                clientAllowedFormats: ['jpg', 'jpeg', 'png', 'webp'],
+                maxImageWidth: 1920
+            }, (error, result) => {
+                if (!error && result && result.event === 'success') {
+                    document.getElementById('evtBannerUrl').value = result.info.secure_url;
+                    updateEventBannerPreview();
+                }
+            }).open();
+        });
+
+        document.querySelectorAll('.evt-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentEventFilter = btn.getAttribute('data-evt-filter') || 'all';
+                document.querySelectorAll('.evt-filter-btn').forEach(b => {
+                    b.classList.remove('bg-purple-600', 'text-white');
+                    b.classList.add('bg-gray-100', 'text-gray-600');
+                });
+                btn.classList.remove('bg-gray-100', 'text-gray-600');
+                btn.classList.add('bg-purple-600', 'text-white');
+                renderAdminEventList();
+            });
+        });
+
+        document.getElementById('eventForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const namaEvent = document.getElementById('evtNama').value.trim();
+            const tanggalMulai = document.getElementById('evtMulai').value;
+            const tanggalSelesai = document.getElementById('evtSelesai').value;
+            if (!namaEvent || !tanggalMulai || !tanggalSelesai) {
+                alert('Nama event, tanggal mulai, dan tanggal selesai wajib diisi.');
+                return;
+            }
+            if (tanggalSelesai < tanggalMulai) {
+                alert('Tanggal selesai tidak boleh lebih awal dari tanggal mulai.');
+                return;
+            }
+            const rawBanner = document.getElementById('evtBannerUrl').value.trim();
+            const rawEmbed = document.getElementById('evtEmbedUrl').value.trim();
+            const rawInfoUrl = document.getElementById('evtInfoUrl').value.trim();
+            if (rawBanner && !safeHttpUrl(rawBanner)) return alert('URL gambar tidak valid. Gunakan format https://...');
+            if (rawEmbed && !safeHttpUrl(rawEmbed)) return alert('Link embed galeri tidak valid. Gunakan format https://...');
+            if (rawInfoUrl && !safeHttpUrl(rawInfoUrl)) return alert('Link info eksternal tidak valid. Gunakan format https://...');
+
+            const existingId = document.getElementById('evtId').value.trim();
+            const retentionDays = Number(document.getElementById('evtRetention').value);
+            const payload = {
+                namaEvent,
+                lokasi: document.getElementById('evtLokasi').value.trim(),
+                tanggalMulai,
+                tanggalSelesai,
+                retentionDays: [3, 5, 7].includes(retentionDays) ? retentionDays : 5,
+                statusOverride: document.getElementById('evtStatusOverride').value || 'auto',
+                bannerUrl: rawBanner ? safeHttpUrl(rawBanner) : '',
+                embedUrl: rawEmbed ? safeHttpUrl(rawEmbed) : '',
+                infoUrl: rawInfoUrl ? safeHttpUrl(rawInfoUrl) : '',
+                deskripsi: document.getElementById('evtDeskripsi').value.trim(),
+                showPopup: document.getElementById('evtShowPopup').checked,
+                popupMode: document.getElementById('evtPopupMode').value === 'once_per_session' ? 'once_per_session' : 'always',
+                showInHero: document.getElementById('evtShowInHero').checked,
+                isFeatured: document.getElementById('evtIsFeatured').checked,
+                updatedAt: Date.now()
+            };
+
+            const btn = document.getElementById('btnSaveEvent');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1.5"></i>Menyimpan...';
+            try {
+                if (existingId) {
+                    payload.createdAt = (allAdminEvents[existingId] && allAdminEvents[existingId].createdAt) || Date.now();
+                    await set(ref(db, `settings/events/${existingId}`), payload);
+                    alert(`Event "${namaEvent}" berhasil diperbarui!`);
+                } else {
+                    payload.createdAt = Date.now();
+                    await push(ref(db, 'settings/events'), payload);
+                    alert(`Event "${namaEvent}" berhasil ditambahkan!`);
+                }
+                resetEventForm();
+            } catch (error) {
+                console.error('Gagal menyimpan event:', error);
+                document.getElementById('eventFormStatus').textContent = `Gagal menyimpan: ${error.message || 'periksa koneksi dan izin Firebase.'}`;
+                alert(`Gagal menyimpan event: ${error.message || 'periksa koneksi/izin Firebase.'}`);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
         });
 
         // Pengaturan Harga Add-ons
@@ -718,20 +2028,57 @@
             await update(ref(db), updates);
         }
 
-        onValue(ref(db, 'pendaftaran'), (snapshot) => {
+        window.acceptPhotoboothQueue = async function(key) {
+            const deviceId = document.getElementById(`queueDevice_${key}`).value;
+            const sessionMinutes = Number(document.getElementById(`queueMinutes_${key}`).value);
+            const booking = photoboothBookingRecords[key];
+            const device = photoboothDevices[deviceId];
+            if (!booking || !device || device.status !== 'approved') {
+                alert('Pilih perangkat Photobooth yang sudah disetujui admin.');
+                return;
+            }
+            if (!Number.isInteger(sessionMinutes) || sessionMinutes < 1 || sessionMinutes > 480) {
+                alert('Durasi harus antara 1 sampai 480 menit.');
+                return;
+            }
+            const email = typeof booking.email === 'string' ? booking.email.trim().toLowerCase() : '';
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                alert('Booking ini belum memiliki email pelanggan. Lengkapi data email terlebih dahulu.');
+                return;
+            }
+            try {
+                await addPhotoboothAuthorizedGuest(email, booking.nama || 'Pelanggan', {
+                    source: booking.tipe === 'Offline' ? 'walk-in' : 'booking',
+                    bookingId: key
+                });
+                await update(ref(db, `pendaftaran/${key}`), {
+                    status: 'Diterima',
+                    acceptedDeviceId: deviceId,
+                    sessionMinutes,
+                    acceptedAt: Date.now()
+                });
+            } catch (error) {
+                console.error('Could not accept the Photobooth queue item:', error);
+                alert(`Antrean gagal diterima: ${error.message || 'periksa koneksi dan izin Firebase.'}`);
+            }
+        };
+
+        function renderPhotoboothQueue(snapshot) {
+            currentPhotoboothQueueSnapshot = snapshot;
+            photoboothBookingRecords = {};
             const tbody = document.getElementById('pendaftarList'); tbody.innerHTML = '';
-            let listPendaftar = []; snapshot.forEach(c => { let v = c.val(); v.key = c.key; listPendaftar.push(v); });
+            let listPendaftar = []; snapshot.forEach(c => { let v = c.val(); v.key = c.key; listPendaftar.push(v); photoboothBookingRecords[c.key] = v; });
             const todayStr = new Date().toISOString().split('T')[0];
             
-            let waitingTodayList = listPendaftar.filter(p => !p.status?.includes('Selesai') && !p.status?.includes('Telat') && p.waktu.startsWith(todayStr));
+            let waitingTodayList = listPendaftar.filter(p => !p.status?.includes('Selesai') && !p.status?.includes('Telat') && typeof p.waktu === 'string' && p.waktu.startsWith(todayStr));
             waitingTodayList.sort((a,b) => a.antrean.localeCompare(b.antrean)); window.currentWaitingQueue = waitingTodayList;
-            let otherList = listPendaftar.filter(p => !(!p.status?.includes('Selesai') && !p.status?.includes('Telat') && p.waktu.startsWith(todayStr)));
+            let otherList = listPendaftar.filter(p => !(!p.status?.includes('Selesai') && !p.status?.includes('Telat') && typeof p.waktu === 'string' && p.waktu.startsWith(todayStr)));
             otherList.sort((a,b) => b.timestamp - a.timestamp); 
 
             const renderList = [...waitingTodayList, ...otherList];
 
             renderList.forEach((data) => {
-                const isWaitingToday = !data.status?.includes('Selesai') && !data.status?.includes('Telat') && data.waktu.startsWith(todayStr);
+                const isWaitingToday = !data.status?.includes('Selesai') && !data.status?.includes('Telat') && typeof data.waktu === 'string' && data.waktu.startsWith(todayStr);
                 const currentIndex = waitingTodayList.findIndex(p => p.key === data.key);
 
                 const jadwal = data.waktu ? new Date(data.waktu).toLocaleString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '-';
@@ -749,6 +2096,8 @@
                 let statusUI = `<span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs font-bold border border-yellow-200 inline-block shadow-sm">Menunggu</span>`;
                 if(status.includes('Selesai')) statusUI = `<span class="bg-green-100 text-green-800 px-2 py-1 rounded text-[10px] font-bold border border-green-200 inline-block shadow-sm"><i class="fas fa-check-circle mr-1"></i>Selesai</span>`;
                 if(status.includes('Telat')) statusUI = `<span class="bg-red-100 text-red-800 px-2 py-1 rounded text-[10px] font-bold border border-red-200 block shadow-sm"><i class="fas fa-exclamation-triangle"></i> Reschedule</span>`;
+                if(status === 'Diterima') statusUI = `<span class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded text-[10px] font-bold border border-indigo-200 inline-block shadow-sm">Diterima</span>`;
+                if(status === 'Dipanggil') statusUI = `<span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-[10px] font-bold border border-blue-200 inline-block shadow-sm">Di booth</span>`;
                 
                 let sisaAntreanInfo = ""; let waText = `Halo ${data.nama}, ini admin Canon-Ipad Booth Wawancellcomp.\nMengingatkan jadwal photobooth Anda: ${jadwal}.\n`;
                 if (isWaitingToday) {
@@ -763,8 +2112,29 @@
 
                 const addonsUI = data.ukuranCetak ? `<div class="mt-1.5 flex flex-wrap gap-1 text-[10px]"><span class="bg-pink-100 text-pink-800 border border-pink-200 px-1.5 py-0.5 rounded"><i class="fas fa-crop-alt mr-1"></i>${data.ukuranCetak}</span><span class="bg-pink-100 text-pink-800 border border-pink-200 px-1.5 py-0.5 rounded"><i class="fas fa-user-plus mr-1"></i>+${data.tambahOrang||0}</span><span class="bg-pink-100 text-pink-800 border border-pink-200 px-1.5 py-0.5 rounded"><i class="fas fa-print mr-1"></i>+${data.tambahCetak||0}</span></div>` : '';
                 
+                const approvedDevices = Object.entries(photoboothDevices).filter(([, device]) => device && device.status === 'approved');
+                const queueEmailValid = typeof data.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim());
+                const deviceOptions = approvedDevices.map(([id, device]) => `<option value="${id}">${String(device.name || 'Photobooth').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}</option>`).join('');
+                const acceptedInfo = data.acceptedDeviceId
+                    ? `<span class="text-[10px] text-indigo-700">Perangkat: ${String(photoboothDevices[data.acceptedDeviceId]?.name || 'booth').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))} · ${Number(data.sessionMinutes) || 10} menit</span>`
+                    : '';
+                const acceptUI = (!status.includes('Selesai') && !status.includes('Telat') && !['Diterima', 'Dipanggil'].includes(status))
+                    ? `<div class="mt-2 border-t border-gray-100 pt-2">
+                        <label class="block text-[10px] font-bold text-gray-600">Durasi sesi (menit)
+                            <input id="queueMinutes_${data.key}" type="number" min="1" max="480" value="${Math.max(1, Math.min(480, Number(data.sessionMinutes) || 10))}" class="mt-1 w-full rounded border border-gray-300 p-1.5 text-xs">
+                        </label>
+                        <label class="mt-1 block text-[10px] font-bold text-gray-600">Kirim ke perangkat
+                            <select id="queueDevice_${data.key}" class="mt-1 w-full rounded border border-gray-300 p-1.5 text-xs" ${!approvedDevices.length || !queueEmailValid ? 'disabled' : ''}>
+                                <option value="">${approvedDevices.length ? 'Pilih perangkat' : 'Belum ada perangkat disetujui'}</option>${deviceOptions}
+                            </select>
+                        </label>
+                        <button onclick="acceptPhotoboothQueue('${data.key}')" ${!approvedDevices.length || !queueEmailValid ? 'disabled' : ''} class="mt-1 w-full rounded bg-indigo-600 px-2 py-1.5 text-[10px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"><i class="fas fa-camera mr-1"></i>Terima & buka booth</button>
+                        ${!queueEmailValid ? '<span class="mt-1 block text-[10px] text-red-600">Email pelanggan belum tersedia.</span>' : ''}
+                    </div>`
+                    : `<span class="mt-2 block text-[10px] font-bold text-indigo-700">${status === 'Dipanggil' ? 'Sedang di booth' : status === 'Diterima' ? 'Menunggu perangkat membuka booth' : ''}</span>`;
                 const aksiUI = status.includes('Selesai') ? `<span class="text-gray-400 italic text-[10px]"><i class="fas fa-lock mr-1"></i>Terkunci</span>` : `
                     <div class="flex flex-col gap-1.5 w-full">
+                        ${acceptedInfo}${acceptUI}
                         <button onclick="tandaiSelesai('${data.key}')" class="w-full bg-green-500 hover:bg-green-600 text-white py-1.5 rounded text-xs font-bold shadow-sm transition"><i class="fas fa-check mr-1"></i>Selesai</button>
                         <button onclick="tandaiTelat('${data.key}', '${data.waktu}')" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-1.5 rounded text-[10px] font-bold shadow-sm transition"><i class="fas fa-clock mr-1"></i>Reschedule</button>
                     </div>`;
@@ -777,6 +2147,11 @@
                         <td class="px-4 py-4 align-middle">${aksiUI}</td>
                     </tr>`;
             });
+        }
+
+        onValue(ref(db, 'pendaftaran'), renderPhotoboothQueue, (error) => {
+            console.error('Could not load Photobooth queue:', error);
+            document.getElementById('photoboothGuestStatus').textContent = 'Gagal memuat antrean dari Firebase.';
         });
 
         // Offline Walk-in Form (Dilengkapi Add-ons)
@@ -793,7 +2168,7 @@
             const antreanStr = "A-" + antreanKe.toString().padStart(3, '0');
             
             const data = { 
-                antrean: antreanStr, nama: document.getElementById('offNama').value, nohp: document.getElementById('offWA').value, 
+                antrean: antreanStr, nama: document.getElementById('offNama').value, nohp: document.getElementById('offWA').value, email: document.getElementById('offEmail').value.trim().toLowerCase(),
                 paket: document.getElementById('offPaket').value, waktu: localISOTime, tipe: 'Offline', status: 'Menunggu', timestamp: Date.now(),
                 tambahOrang: parseInt(document.getElementById('offOrang').value), tambahCetak: parseInt(document.getElementById('offCetak').value), ukuranCetak: document.getElementById('offUkuran').value
             };

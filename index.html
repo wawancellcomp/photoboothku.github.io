@@ -209,15 +209,27 @@
 
             <!-- Live LumaBooth Gallery -->
             <div id="lumaBoothContainer" class="bg-white rounded-3xl shadow-sm p-6 md:p-8 border border-gray-100 hidden">
-                <div class="flex justify-between items-center mb-4 pb-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-gray-100">
                     <div>
-                        <h3 class="text-xl font-bold text-gray-800"><i class="fas fa-camera-retro text-purple-500 mr-2"></i>Live Event Gallery</h3>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="text-xl font-bold text-gray-800"><i class="fas fa-camera-retro text-purple-500 mr-2"></i><span id="dashGalleryTitle">Live Event Gallery</span></h3>
+                            <span id="dashGalleryStatusBadge" class="bg-red-100 text-red-600 px-3 py-1 rounded-full text-[10px] font-bold animate-pulse"><i class="fas fa-circle mr-1"></i> LIVE</span>
+                        </div>
+                        <p id="dashGalleryMeta" class="text-xs text-gray-500 mt-1 hidden"></p>
                     </div>
-                    <span class="bg-red-100 text-red-600 px-3 py-1 rounded-full text-[10px] font-bold animate-pulse"><i class="fas fa-circle mr-1"></i> LIVE</span>
+                    <a id="dashGalleryExternalBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center justify-center gap-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">
+                        <i class="fas fa-external-link-alt"></i> Buka di Tab Baru
+                    </a>
                 </div>
-                <div class="w-full rounded-2xl overflow-hidden bg-gray-50 h-[400px] md:h-[600px] relative">
+                <div id="dashGallerySwitcher" class="hidden flex flex-wrap gap-2 mb-3"></div>
+                <div id="dashGalleryRetentionBanner" class="hidden mb-4 bg-amber-50 border border-amber-200 text-amber-900 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2">
+                    <i class="fas fa-clock text-amber-500"></i>
+                    <span id="dashGalleryRetentionText"></span>
+                </div>
+                <div class="w-full rounded-2xl overflow-hidden bg-gray-50 h-[400px] md:h-[600px] relative border border-gray-100">
                     <iframe id="lumaBoothIframe" src="" class="absolute top-0 left-0 w-full h-full" frameborder="0" allow="web-share" allowfullscreen></iframe>
                 </div>
+                <p class="text-[11px] text-gray-400 mt-2 text-center">Jika galeri tidak muncul di kotak ini, klik tombol <strong>Buka di Tab Baru</strong> di kanan atas.</p>
             </div>
 
             <!-- Galeri Pelanggan -->
@@ -415,6 +427,117 @@
         </div>
     </div>
 
+    <!-- Modal Pop-up Event Sedang Berlangsung -->
+    <div id="eventPopupModal" class="hidden fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="relative bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-white/20">
+            <button id="closeEventPopupBtn" type="button" aria-label="Tutup pop-up event" class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-red-600 text-white flex items-center justify-center transition shadow-lg">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="relative bg-gray-900">
+                <img id="eventPopupImg" src="" alt="Poster Event" class="w-full max-h-72 object-contain mx-auto hidden bg-gray-900">
+                <div id="eventPopupNoImg" class="hidden h-40 w-full bg-gradient-to-br from-purple-700 via-indigo-700 to-blue-700 flex items-center justify-center text-white/90 text-5xl">
+                    <i class="fas fa-camera-retro"></i>
+                </div>
+                <span id="eventPopupBadge" class="absolute top-3 left-3 bg-red-600 text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span> EVENT SEDANG BERLANGSUNG
+                </span>
+                <button id="eventPopupPrevBtn" type="button" aria-label="Event sebelumnya" class="hidden absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center transition">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button id="eventPopupNextBtn" type="button" aria-label="Event berikutnya" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center transition">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6">
+                <div id="eventPopupDots" class="hidden flex justify-center gap-1.5 mb-3"></div>
+                <h3 id="eventPopupTitle" class="text-xl sm:text-2xl font-extrabold text-gray-900 leading-snug mb-2"></h3>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600 font-medium mb-3">
+                    <span id="eventPopupDate"><i class="fas fa-calendar-alt text-purple-600 mr-1"></i></span>
+                    <span id="eventPopupLocation" class="hidden"><i class="fas fa-map-marker-alt text-red-500 mr-1"></i></span>
+                </div>
+                <p id="eventPopupDesc" class="text-sm text-gray-600 leading-relaxed mb-3 line-clamp-3"></p>
+                <div id="eventPopupRetentionNote" class="text-[11px] bg-purple-50 text-purple-800 border border-purple-200 rounded-xl px-3 py-2 mb-4 font-semibold"></div>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <button id="eventPopupInfoBtn" type="button" class="flex-1 bg-gray-900 hover:bg-gray-800 text-white font-bold py-3 px-4 rounded-xl text-sm shadow transition flex items-center justify-center gap-2">
+                        <i class="fas fa-info-circle"></i> Lihat Info Event
+                    </button>
+                    <button id="eventPopupGalleryBtn" type="button" class="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold py-3 px-4 rounded-xl text-sm shadow-lg transition flex items-center justify-center gap-2">
+                        <i class="fas fa-images"></i> Lihat Gallery
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detail Info Event -->
+    <div id="eventInfoModal" class="hidden fixed inset-0 z-[130] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="relative bg-white rounded-3xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <button id="closeEventInfoBtn" type="button" aria-label="Tutup detail event" class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-red-600 text-white flex items-center justify-center transition shadow-lg">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="bg-gray-900">
+                <img id="eventInfoImg" src="" alt="Banner Info Event" class="w-full max-h-64 object-contain mx-auto hidden bg-gray-900">
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="eventInfoStatusBadge" class="text-[10px] font-bold px-3 py-1 rounded-full"></span>
+                    <span id="eventInfoFeaturedBadge" class="hidden text-[10px] font-bold px-2.5 py-1 rounded-full bg-yellow-100 text-yellow-800 border border-yellow-300"><i class="fas fa-star mr-1"></i>EVENT UTAMA</span>
+                </div>
+                <h3 id="eventInfoTitle" class="text-2xl font-extrabold text-gray-900 leading-tight"></h3>
+                <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-2 text-sm text-gray-700">
+                    <div class="flex items-start gap-2.5"><i class="fas fa-calendar-alt text-purple-600 mt-1"></i><div><span class="block text-[11px] font-bold text-gray-500 uppercase">Tanggal Event</span><span id="eventInfoDate" class="font-semibold"></span></div></div>
+                    <div id="eventInfoLocationRow" class="hidden flex items-start gap-2.5"><i class="fas fa-map-marker-alt text-red-500 mt-1"></i><div><span class="block text-[11px] font-bold text-gray-500 uppercase">Lokasi</span><span id="eventInfoLocation" class="font-semibold"></span></div></div>
+                    <div id="eventInfoExpiryRow" class="flex items-start gap-2.5"><i class="fas fa-clock text-amber-500 mt-1"></i><div><span class="block text-[11px] font-bold text-gray-500 uppercase">Batas Waktu Galeri Foto</span><span id="eventInfoExpiry" class="font-semibold"></span></div></div>
+                </div>
+                <div id="eventInfoDescWrap" class="space-y-1">
+                    <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider">Informasi Event</h4>
+                    <p id="eventInfoDesc" class="text-sm text-gray-700 leading-relaxed whitespace-pre-line"></p>
+                </div>
+                <div class="flex flex-col sm:flex-row flex-wrap gap-2.5 pt-2">
+                    <button id="eventInfoGalleryBtn" type="button" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-4 rounded-xl text-sm shadow transition flex items-center justify-center gap-2">
+                        <i class="fas fa-images"></i> Lihat Gallery
+                    </button>
+                    <a id="eventInfoExternalBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl text-sm shadow transition flex items-center justify-center gap-2">
+                        <i class="fas fa-external-link-alt"></i> Buka Link Info
+                    </a>
+                    <a id="eventInfoWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-xl text-sm shadow transition flex items-center justify-center gap-2">
+                        <i class="fab fa-whatsapp"></i> Tanya via WA
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Live Gallery Event Publik (Tanpa Login) -->
+    <div id="eventGalleryModal" class="hidden fixed inset-0 z-[135] flex items-center justify-center bg-black/90 backdrop-blur-sm p-2 sm:p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-6xl h-[90vh] flex flex-col overflow-hidden">
+            <div class="p-4 sm:px-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 id="eventGalleryTitle" class="text-lg font-extrabold text-gray-900 truncate"><i class="fas fa-camera-retro text-purple-600 mr-2"></i>Live Event Gallery</h3>
+                        <span id="eventGalleryBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full"></span>
+                    </div>
+                    <p id="eventGalleryRetention" class="text-xs text-gray-500 mt-0.5"></p>
+                </div>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <a id="eventGalleryExternalBtn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow transition whitespace-nowrap">
+                        <i class="fas fa-external-link-alt"></i> Buka di Tab Baru
+                    </a>
+                    <button id="closeEventGalleryBtn" type="button" aria-label="Tutup galeri event" class="w-9 h-9 rounded-xl bg-gray-100 hover:bg-red-100 hover:text-red-600 text-gray-600 flex items-center justify-center transition">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="eventGallerySwitcher" class="hidden px-4 sm:px-6 py-2.5 bg-purple-50/70 border-b border-purple-100 flex flex-wrap gap-2"></div>
+            <div class="flex-1 bg-gray-100 relative">
+                <iframe id="eventGalleryIframe" src="" class="absolute inset-0 w-full h-full bg-white" frameborder="0" allow="web-share" allowfullscreen></iframe>
+            </div>
+            <div class="px-4 py-2 bg-gray-50 border-t border-gray-200 text-center text-[11px] text-gray-500">
+                Jika galeri di atas tampak kosong karena pembatasan browser/situs pihak ketiga, silakan klik tombol <strong>Buka di Tab Baru</strong> di kanan atas.
+            </div>
+        </div>
+    </div>
+
     <!-- ============================================== -->
     <!-- WRAPPER KONTEN UTAMA WEBSITE                   -->
     <!-- ============================================== -->
@@ -425,8 +548,8 @@
             <div id="hallOfFameList" class="flex flex-col gap-2"></div>
         </div>
         <!-- Hero Section -->
-        <section id="beranda" class="hero-bg h-screen flex flex-col items-center justify-center text-center px-4 relative">
-            <div class="max-w-3xl z-10 mt-16">
+        <section id="beranda" class="hero-bg min-h-screen flex flex-col items-center justify-center text-center px-4 pt-24 pb-16 relative">
+            <div class="max-w-3xl z-10">
                 <h1 class="text-4xl md:text-6xl font-bold text-white mb-6 drop-shadow-lg">Abadikan Momen Manismu di Sini!</h1>
                 <p class="text-lg md:text-xl text-gray-200 mb-8 drop-shadow-md">Photobooth rumahan berkualitas studio dengan properti seru, cetak instan, dan *soft file* gratis.</p>
                 
@@ -439,9 +562,52 @@
                     </button>
                 </div>
             </div>
+
+            <!-- Showcase Event Aktif / Baru Berakhir (Masa Tayang 3/5/7 Hari) -->
+            <div id="heroEventShowcase" class="hidden w-full max-w-3xl mx-auto mt-10 z-10 text-left">
+                <div class="relative bg-gray-900/75 backdrop-blur-md border border-white/20 rounded-3xl overflow-hidden shadow-2xl">
+                    <div class="flex flex-col md:flex-row">
+                        <div class="md:w-56 h-44 md:h-auto bg-gray-800/80 flex-shrink-0 relative overflow-hidden">
+                            <img id="heroEventImg" src="" alt="Banner Event" class="w-full h-full object-cover hidden">
+                            <div id="heroEventNoImg" class="hidden w-full h-full bg-gradient-to-br from-purple-700 to-indigo-700 flex items-center justify-center text-white/80 text-4xl">
+                                <i class="fas fa-camera-retro"></i>
+                            </div>
+                        </div>
+                        <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2 mb-2">
+                                    <span id="heroEventBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full"></span>
+                                    <span id="heroEventCounter" class="hidden text-[10px] font-bold text-white/80 bg-white/10 px-2 py-0.5 rounded-full"></span>
+                                </div>
+                                <h2 id="heroEventTitle" class="text-lg sm:text-xl font-extrabold text-white leading-snug mb-1"></h2>
+                                <p id="heroEventMeta" class="text-xs text-gray-300 mb-2"></p>
+                                <div id="heroEventRetention" class="text-[11px] font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30 rounded-xl px-3 py-1.5 inline-flex items-center gap-1.5">
+                                    <i class="fas fa-clock"></i>
+                                    <span id="heroEventRetentionText"></span>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                <div class="flex flex-wrap gap-2">
+                                    <button id="heroEventInfoBtn" type="button" class="bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-bold px-4 py-2 rounded-xl transition flex items-center gap-1.5">
+                                        <i class="fas fa-info-circle"></i> Info Event
+                                    </button>
+                                    <button id="heroEventGalleryBtn" type="button" class="bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+                                        <i class="fas fa-images"></i> Lihat Gallery
+                                    </button>
+                                </div>
+                                <div id="heroEventNav" class="hidden flex items-center gap-1.5">
+                                    <button id="heroEventPrevBtn" type="button" aria-label="Event sebelumnya" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 text-white text-xs flex items-center justify-center transition"><i class="fas fa-chevron-left"></i></button>
+                                    <button id="heroEventNextBtn" type="button" aria-label="Event berikutnya" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 text-white text-xs flex items-center justify-center transition"><i class="fas fa-chevron-right"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="heroEventDots" class="hidden flex justify-center gap-1.5 mt-3"></div>
+            </div>
             
             <!-- Mouse Scroll Indicator -->
-            <div class="absolute bottom-10 animate-bounce text-white/50 text-3xl">
+            <div class="mt-8 md:mt-10 animate-bounce text-white/60 text-3xl z-10">
                 <i class="fas fa-angle-double-down"></i>
             </div>
         </section>
@@ -749,9 +915,7 @@
                 if(globalSettings.promoText && globalSettings.promoText !== "") { bannerText.innerText = globalSettings.promoText; bannerText.classList.remove('hidden'); showBannerArea = true; } else { bannerText.classList.add('hidden'); }
                 if(showBannerArea) bannerContainer.classList.remove('hidden'); else bannerContainer.classList.add('hidden');
 
-                const lumaContainer = document.getElementById('lumaBoothContainer');
-                if(globalSettings.lumaBoothUrl && globalSettings.lumaBoothUrl !== "") { document.getElementById('lumaBoothIframe').src = globalSettings.lumaBoothUrl; lumaContainer.classList.remove('hidden'); } 
-                else { lumaContainer.classList.add('hidden'); document.getElementById('lumaBoothIframe').src = ""; }
+                renderDashboardEventGallery();
             
                 // Pembaruan Teks Hadiah POTW Otomatis
                 const potwDesc = document.getElementById('potwRewardText');
@@ -767,6 +931,525 @@
                 }
             }
             
+        });
+
+        // ==========================================
+        // 0B. EVENT POP-UP, HERO SHOWCASE & LIVE GALLERY
+        // ==========================================
+        let allPublicEvents = [];
+        let popupEventsList = [];
+        let heroEventsList = [];
+        let galleryEventsList = [];
+        let currentPopupIdx = 0;
+        let currentHeroIdx = 0;
+        let currentDashGalleryId = null;
+        let currentPublicGalleryId = null;
+        let popupShownThisLoad = false;
+        let currentInfoEvent = null;
+        const WCC_WA_PHONE = '6282211882667';
+
+        function parseLocalDateStart(dateStr) {
+            if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d, 0, 0, 0, 0);
+        }
+
+        function parseLocalDateEnd(dateStr) {
+            if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d, 23, 59, 59, 999);
+        }
+
+        function safeHttpUrl(url) {
+            if (!url || typeof url !== 'string') return '';
+            try {
+                const parsed = new URL(url.trim());
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+            } catch (_) {}
+            return '';
+        }
+
+        function formatEventDateId(dateObj) {
+            if (!dateObj) return '-';
+            return dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function formatEventDateRange(state) {
+            if (!state.start && !state.end) return 'Jadwal belum diatur';
+            const s = formatEventDateId(state.start);
+            const e = formatEventDateId(state.end);
+            return s === e ? s : `${s} – ${e}`;
+        }
+
+        function formatRetentionReminder(state) {
+            if (state.status === 'ended') {
+                const sisaText = state.daysLeft <= 1
+                    ? 'hari terakhir'
+                    : `sisa ${state.daysLeft} hari`;
+                return `Galeri tersedia s/d ${formatEventDateId(state.expiryDate)} (${sisaText}) — segera simpan foto Anda!`;
+            }
+            if (state.status === 'ongoing') {
+                return state.expiryDate
+                    ? `Galeri tersedia s/d ${formatEventDateId(state.expiryDate)} (${state.retention} hari setelah event berakhir)`
+                    : `Galeri tersedia hingga ${state.retention} hari setelah event berakhir`;
+            }
+            return `Akan tersedia hingga ${state.retention} hari setelah event berakhir`;
+        }
+
+        function computeEventState(ev) {
+            const now = new Date();
+            const start = parseLocalDateStart(ev.tanggalMulai);
+            const end = parseLocalDateEnd(ev.tanggalSelesai || ev.tanggalMulai);
+            const retention = [3, 5, 7].includes(Number(ev.retentionDays)) ? Number(ev.retentionDays) : 5;
+            let expiryDate = null;
+            if (end) {
+                expiryDate = new Date(end.getFullYear(), end.getMonth(), end.getDate() + retention, 23, 59, 59, 999);
+            }
+            const override = ev.statusOverride || 'auto';
+            let status = 'upcoming';
+            if (override === 'archived') status = 'archived';
+            else if (override === 'ongoing') status = 'ongoing';
+            else if (override === 'ended') {
+                status = (expiryDate && now.getTime() > expiryDate.getTime()) ? 'archived' : 'ended';
+            } else {
+                if (!start || !end) status = 'ongoing';
+                else if (now.getTime() < start.getTime()) status = 'upcoming';
+                else if (now.getTime() <= end.getTime()) status = 'ongoing';
+                else if (expiryDate && now.getTime() <= expiryDate.getTime()) status = 'ended';
+                else status = 'archived';
+            }
+            let daysLeft = 0;
+            if (expiryDate) {
+                const diffMs = expiryDate.getTime() - now.getTime();
+                daysLeft = diffMs > 0 ? Math.ceil(diffMs / (24 * 60 * 60 * 1000)) : 0;
+            }
+            return { status, start, end, retention, expiryDate, daysLeft };
+        }
+
+        function markPopupSeenForSession(eventItem) {
+            if (!eventItem || eventItem.ev.popupMode !== 'once_per_session') return;
+            try { sessionStorage.setItem(`wcc_event_popup_seen_${eventItem.id}`, '1'); } catch (_) {}
+        }
+
+        function shouldShowPopupForEvent(eventItem) {
+            if (!eventItem || eventItem.ev.showPopup === false || eventItem.state.status !== 'ongoing') return false;
+            if (eventItem.ev.popupMode === 'once_per_session') {
+                try { return sessionStorage.getItem(`wcc_event_popup_seen_${eventItem.id}`) !== '1'; } catch (_) { return true; }
+            }
+            return true;
+        }
+
+        function openEventInfoModal(item) {
+            if (!item) return;
+            currentInfoEvent = item;
+            const { ev, state } = item;
+            const img = document.getElementById('eventInfoImg');
+            const bannerUrl = safeHttpUrl(ev.bannerUrl);
+            if (bannerUrl) { img.src = bannerUrl; img.classList.remove('hidden'); }
+            else { img.src = ''; img.classList.add('hidden'); }
+
+            const badge = document.getElementById('eventInfoStatusBadge');
+            if (state.status === 'ongoing') {
+                badge.className = 'text-[10px] font-bold px-3 py-1 rounded-full bg-red-100 text-red-700';
+                badge.textContent = '● SEDANG BERLANGSUNG';
+            } else if (state.status === 'ended') {
+                badge.className = 'text-[10px] font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+                badge.textContent = state.daysLeft <= 1 ? 'BERAKHIR · HARI TERAKHIR' : `BERAKHIR · SISA ${state.daysLeft} HARI`;
+            } else {
+                badge.className = 'text-[10px] font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-700';
+                badge.textContent = state.status === 'upcoming' ? 'AKAN DATANG' : 'ARSIP';
+            }
+
+            const featBadge = document.getElementById('eventInfoFeaturedBadge');
+            if (ev.isFeatured) featBadge.classList.remove('hidden'); else featBadge.classList.add('hidden');
+
+            document.getElementById('eventInfoTitle').textContent = ev.namaEvent || 'Event Photobooth';
+            document.getElementById('eventInfoDate').textContent = formatEventDateRange(state);
+
+            const locRow = document.getElementById('eventInfoLocationRow');
+            if (ev.lokasi) {
+                document.getElementById('eventInfoLocation').textContent = ev.lokasi;
+                locRow.classList.remove('hidden');
+            } else {
+                locRow.classList.add('hidden');
+            }
+
+            document.getElementById('eventInfoExpiry').textContent = formatRetentionReminder(state);
+
+            const descWrap = document.getElementById('eventInfoDescWrap');
+            if (ev.deskripsi) {
+                document.getElementById('eventInfoDesc').textContent = ev.deskripsi;
+                descWrap.classList.remove('hidden');
+            } else {
+                descWrap.classList.add('hidden');
+            }
+
+            const embedUrl = safeHttpUrl(ev.embedUrl);
+            const gBtn = document.getElementById('eventInfoGalleryBtn');
+            if (embedUrl && (state.status === 'ongoing' || state.status === 'ended')) gBtn.classList.remove('hidden');
+            else gBtn.classList.add('hidden');
+
+            const infoUrl = safeHttpUrl(ev.infoUrl);
+            const extBtn = document.getElementById('eventInfoExternalBtn');
+            if (infoUrl) { extBtn.href = infoUrl; extBtn.classList.remove('hidden'); }
+            else { extBtn.removeAttribute('href'); extBtn.classList.add('hidden'); }
+
+            const waMsg = encodeURIComponent(`Halo Canon-Ipad Booth, saya ingin bertanya tentang event "${ev.namaEvent || 'Photobooth'}".`);
+            document.getElementById('eventInfoWaBtn').href = `https://wa.me/${WCC_WA_PHONE}?text=${waMsg}`;
+
+            document.getElementById('eventInfoModal').classList.remove('hidden');
+        }
+
+        function closeEventInfoModal() {
+            document.getElementById('eventInfoModal').classList.add('hidden');
+        }
+
+        function openEventGalleryModal(item) {
+            if (!item) return;
+            const embedUrl = safeHttpUrl(item.ev.embedUrl);
+            if (!embedUrl) return;
+            currentPublicGalleryId = item.id;
+
+            document.getElementById('eventGalleryTitle').innerHTML = '<i class="fas fa-camera-retro text-purple-600 mr-2"></i>';
+            document.getElementById('eventGalleryTitle').append(document.createTextNode(item.ev.namaEvent || 'Live Event Gallery'));
+
+            const badge = document.getElementById('eventGalleryBadge');
+            if (item.state.status === 'ongoing') {
+                badge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-600 animate-pulse';
+                badge.textContent = '● LIVE';
+            } else {
+                badge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+                badge.textContent = item.state.daysLeft <= 1 ? 'HARI TERAKHIR' : `SISA ${item.state.daysLeft} HARI`;
+            }
+
+            document.getElementById('eventGalleryRetention').textContent = formatRetentionReminder(item.state);
+            document.getElementById('eventGalleryExternalBtn').href = embedUrl;
+
+            const iframe = document.getElementById('eventGalleryIframe');
+            if (iframe.getAttribute('src') !== embedUrl) iframe.src = embedUrl;
+
+            const switcher = document.getElementById('eventGallerySwitcher');
+            switcher.replaceChildren();
+            if (galleryEventsList.length > 1) {
+                switcher.classList.remove('hidden');
+                galleryEventsList.forEach(evItem => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    const isActive = evItem.id === item.id;
+                    chip.className = isActive
+                        ? 'px-3 py-1.5 rounded-full text-xs font-bold bg-purple-600 text-white shadow'
+                        : 'px-3 py-1.5 rounded-full text-xs font-bold bg-white text-purple-700 border border-purple-200 hover:bg-purple-100 transition';
+                    chip.textContent = evItem.ev.namaEvent || 'Event';
+                    chip.addEventListener('click', () => openEventGalleryModal(evItem));
+                    switcher.appendChild(chip);
+                });
+            } else {
+                switcher.classList.add('hidden');
+            }
+
+            document.getElementById('eventGalleryModal').classList.remove('hidden');
+        }
+
+        function closeEventGalleryModal() {
+            document.getElementById('eventGalleryModal').classList.add('hidden');
+            const iframe = document.getElementById('eventGalleryIframe');
+            iframe.src = '';
+        }
+
+        function renderPopupSlide() {
+            if (!popupEventsList.length) return;
+            if (currentPopupIdx >= popupEventsList.length) currentPopupIdx = 0;
+            if (currentPopupIdx < 0) currentPopupIdx = popupEventsList.length - 1;
+            const item = popupEventsList[currentPopupIdx];
+            const { ev, state } = item;
+
+            const img = document.getElementById('eventPopupImg');
+            const noImg = document.getElementById('eventPopupNoImg');
+            const bannerUrl = safeHttpUrl(ev.bannerUrl);
+            if (bannerUrl) { img.src = bannerUrl; img.classList.remove('hidden'); noImg.classList.add('hidden'); }
+            else { img.src = ''; img.classList.add('hidden'); noImg.classList.remove('hidden'); }
+
+            document.getElementById('eventPopupTitle').textContent = ev.namaEvent || 'Event Photobooth';
+            document.getElementById('eventPopupDate').innerHTML = '<i class="fas fa-calendar-alt text-purple-600 mr-1"></i>';
+            document.getElementById('eventPopupDate').append(document.createTextNode(formatEventDateRange(state)));
+
+            const loc = document.getElementById('eventPopupLocation');
+            if (ev.lokasi) {
+                loc.innerHTML = '<i class="fas fa-map-marker-alt text-red-500 mr-1"></i>';
+                loc.append(document.createTextNode(ev.lokasi));
+                loc.classList.remove('hidden');
+            } else {
+                loc.classList.add('hidden');
+            }
+
+            const desc = document.getElementById('eventPopupDesc');
+            if (ev.deskripsi) { desc.textContent = ev.deskripsi; desc.classList.remove('hidden'); }
+            else { desc.textContent = ''; desc.classList.add('hidden'); }
+
+            document.getElementById('eventPopupRetentionNote').textContent = formatRetentionReminder(state);
+
+            const gBtn = document.getElementById('eventPopupGalleryBtn');
+            if (safeHttpUrl(ev.embedUrl)) gBtn.classList.remove('hidden');
+            else gBtn.classList.add('hidden');
+
+            const prevBtn = document.getElementById('eventPopupPrevBtn');
+            const nextBtn = document.getElementById('eventPopupNextBtn');
+            const dots = document.getElementById('eventPopupDots');
+            dots.replaceChildren();
+            if (popupEventsList.length > 1) {
+                prevBtn.classList.remove('hidden');
+                nextBtn.classList.remove('hidden');
+                dots.classList.remove('hidden');
+                popupEventsList.forEach((_, idx) => {
+                    const dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.className = idx === currentPopupIdx ? 'w-6 h-2 rounded-full bg-purple-600 transition-all' : 'w-2 h-2 rounded-full bg-gray-300 hover:bg-gray-400 transition-all';
+                    dot.setAttribute('aria-label', `Tampilkan event ${idx + 1}`);
+                    dot.addEventListener('click', () => { currentPopupIdx = idx; renderPopupSlide(); });
+                    dots.appendChild(dot);
+                });
+            } else {
+                prevBtn.classList.add('hidden');
+                nextBtn.classList.add('hidden');
+                dots.classList.add('hidden');
+            }
+        }
+
+        function closeEventPopupModal() {
+            popupEventsList.forEach(item => markPopupSeenForSession(item));
+            document.getElementById('eventPopupModal').classList.add('hidden');
+        }
+
+        function renderHeroEventShowcase() {
+            const container = document.getElementById('heroEventShowcase');
+            if (!heroEventsList.length) {
+                container.classList.add('hidden');
+                return;
+            }
+            if (currentHeroIdx >= heroEventsList.length) currentHeroIdx = 0;
+            if (currentHeroIdx < 0) currentHeroIdx = heroEventsList.length - 1;
+            const item = heroEventsList[currentHeroIdx];
+            const { ev, state } = item;
+
+            const img = document.getElementById('heroEventImg');
+            const noImg = document.getElementById('heroEventNoImg');
+            const bannerUrl = safeHttpUrl(ev.bannerUrl);
+            if (bannerUrl) { img.src = bannerUrl; img.classList.remove('hidden'); noImg.classList.add('hidden'); }
+            else { img.src = ''; img.classList.add('hidden'); noImg.classList.remove('hidden'); }
+
+            const badge = document.getElementById('heroEventBadge');
+            if (state.status === 'ongoing') {
+                badge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-red-600 text-white animate-pulse';
+                badge.textContent = '● SEDANG BERLANGSUNG';
+            } else {
+                badge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-400 text-gray-900';
+                badge.textContent = 'EVENT TELAH BERAKHIR';
+            }
+
+            const counter = document.getElementById('heroEventCounter');
+            if (heroEventsList.length > 1) {
+                counter.textContent = `${currentHeroIdx + 1} / ${heroEventsList.length}`;
+                counter.classList.remove('hidden');
+            } else {
+                counter.classList.add('hidden');
+            }
+
+            document.getElementById('heroEventTitle').textContent = ev.namaEvent || 'Event Photobooth';
+            document.getElementById('heroEventMeta').textContent = `${formatEventDateRange(state)}${ev.lokasi ? ' · ' + ev.lokasi : ''}`;
+            document.getElementById('heroEventRetentionText').textContent = formatRetentionReminder(state);
+
+            const gBtn = document.getElementById('heroEventGalleryBtn');
+            if (safeHttpUrl(ev.embedUrl)) gBtn.classList.remove('hidden');
+            else gBtn.classList.add('hidden');
+
+            const nav = document.getElementById('heroEventNav');
+            const dots = document.getElementById('heroEventDots');
+            dots.replaceChildren();
+            if (heroEventsList.length > 1) {
+                nav.classList.remove('hidden');
+                dots.classList.remove('hidden');
+                heroEventsList.forEach((_, idx) => {
+                    const dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.className = idx === currentHeroIdx ? 'w-6 h-2 rounded-full bg-amber-400 transition-all' : 'w-2 h-2 rounded-full bg-white/40 hover:bg-white/70 transition-all';
+                    dot.setAttribute('aria-label', `Event Hero ${idx + 1}`);
+                    dot.addEventListener('click', () => { currentHeroIdx = idx; renderHeroEventShowcase(); });
+                    dots.appendChild(dot);
+                });
+            } else {
+                nav.classList.add('hidden');
+                dots.classList.add('hidden');
+            }
+
+            container.classList.remove('hidden');
+        }
+
+        function renderDashboardEventGallery() {
+            const container = document.getElementById('lumaBoothContainer');
+            const iframe = document.getElementById('lumaBoothIframe');
+            const titleEl = document.getElementById('dashGalleryTitle');
+            const badgeEl = document.getElementById('dashGalleryStatusBadge');
+            const metaEl = document.getElementById('dashGalleryMeta');
+            const extBtn = document.getElementById('dashGalleryExternalBtn');
+            const switcher = document.getElementById('dashGallerySwitcher');
+            const retBanner = document.getElementById('dashGalleryRetentionBanner');
+            const retText = document.getElementById('dashGalleryRetentionText');
+            if (!container || !iframe) return;
+
+            if (galleryEventsList.length > 0) {
+                let selected = galleryEventsList.find(item => item.id === currentDashGalleryId) || galleryEventsList[0];
+                currentDashGalleryId = selected.id;
+                const embedUrl = safeHttpUrl(selected.ev.embedUrl);
+
+                titleEl.textContent = selected.ev.namaEvent || 'Live Event Gallery';
+                if (selected.state.status === 'ongoing') {
+                    badgeEl.className = 'bg-red-100 text-red-600 px-3 py-1 rounded-full text-[10px] font-bold animate-pulse';
+                    badgeEl.innerHTML = '<i class="fas fa-circle mr-1"></i> LIVE';
+                } else {
+                    badgeEl.className = 'bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-[10px] font-bold';
+                    badgeEl.textContent = selected.state.daysLeft <= 1 ? 'HARI TERAKHIR' : `BERAKHIR · SISA ${selected.state.daysLeft} HARI`;
+                }
+
+                metaEl.textContent = `${formatEventDateRange(selected.state)}${selected.ev.lokasi ? ' · ' + selected.ev.lokasi : ''}`;
+                metaEl.classList.remove('hidden');
+
+                extBtn.href = embedUrl;
+                extBtn.classList.remove('hidden');
+
+                retText.textContent = formatRetentionReminder(selected.state);
+                retBanner.classList.remove('hidden');
+
+                switcher.replaceChildren();
+                if (galleryEventsList.length > 1) {
+                    switcher.classList.remove('hidden');
+                    galleryEventsList.forEach(evItem => {
+                        const chip = document.createElement('button');
+                        chip.type = 'button';
+                        const isActive = evItem.id === selected.id;
+                        chip.className = isActive
+                            ? 'px-3 py-1.5 rounded-full text-xs font-bold bg-purple-600 text-white shadow'
+                            : 'px-3 py-1.5 rounded-full text-xs font-bold bg-gray-100 text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition';
+                        chip.textContent = evItem.ev.namaEvent || 'Event';
+                        chip.addEventListener('click', () => {
+                            currentDashGalleryId = evItem.id;
+                            renderDashboardEventGallery();
+                        });
+                        switcher.appendChild(chip);
+                    });
+                } else {
+                    switcher.classList.add('hidden');
+                }
+
+                if (iframe.getAttribute('src') !== embedUrl) iframe.src = embedUrl;
+                container.classList.remove('hidden');
+                return;
+            }
+
+            // Fallback ke URL LumaBooth global lama
+            const fallbackUrl = safeHttpUrl(globalSettings && globalSettings.lumaBoothUrl);
+            switcher.classList.add('hidden');
+            retBanner.classList.add('hidden');
+            metaEl.classList.add('hidden');
+            if (fallbackUrl) {
+                titleEl.textContent = 'Live Event Gallery';
+                badgeEl.className = 'bg-red-100 text-red-600 px-3 py-1 rounded-full text-[10px] font-bold animate-pulse';
+                badgeEl.innerHTML = '<i class="fas fa-circle mr-1"></i> LIVE';
+                extBtn.href = fallbackUrl;
+                extBtn.classList.remove('hidden');
+                if (iframe.getAttribute('src') !== fallbackUrl) iframe.src = fallbackUrl;
+                container.classList.remove('hidden');
+            } else {
+                container.classList.add('hidden');
+                if (iframe.getAttribute('src') !== '') iframe.src = '';
+            }
+        }
+
+        // Event UI Wiring
+        document.getElementById('closeEventPopupBtn').addEventListener('click', closeEventPopupModal);
+        document.getElementById('eventPopupModal').addEventListener('click', (e) => {
+            if (e.target.id === 'eventPopupModal') closeEventPopupModal();
+        });
+        document.getElementById('eventPopupPrevBtn').addEventListener('click', () => { currentPopupIdx--; renderPopupSlide(); });
+        document.getElementById('eventPopupNextBtn').addEventListener('click', () => { currentPopupIdx++; renderPopupSlide(); });
+        document.getElementById('eventPopupInfoBtn').addEventListener('click', () => {
+            const item = popupEventsList[currentPopupIdx];
+            if (item) { markPopupSeenForSession(item); openEventInfoModal(item); }
+        });
+        document.getElementById('eventPopupGalleryBtn').addEventListener('click', () => {
+            const item = popupEventsList[currentPopupIdx];
+            if (item) { markPopupSeenForSession(item); closeEventPopupModal(); openEventGalleryModal(item); }
+        });
+
+        document.getElementById('closeEventInfoBtn').addEventListener('click', closeEventInfoModal);
+        document.getElementById('eventInfoModal').addEventListener('click', (e) => {
+            if (e.target.id === 'eventInfoModal') closeEventInfoModal();
+        });
+        document.getElementById('eventInfoGalleryBtn').addEventListener('click', () => {
+            if (currentInfoEvent) {
+                closeEventInfoModal();
+                closeEventPopupModal();
+                openEventGalleryModal(currentInfoEvent);
+            }
+        });
+
+        document.getElementById('closeEventGalleryBtn').addEventListener('click', closeEventGalleryModal);
+        document.getElementById('eventGalleryModal').addEventListener('click', (e) => {
+            if (e.target.id === 'eventGalleryModal') closeEventGalleryModal();
+        });
+
+        document.getElementById('heroEventPrevBtn').addEventListener('click', () => { currentHeroIdx--; renderHeroEventShowcase(); });
+        document.getElementById('heroEventNextBtn').addEventListener('click', () => { currentHeroIdx++; renderHeroEventShowcase(); });
+        document.getElementById('heroEventInfoBtn').addEventListener('click', () => openEventInfoModal(heroEventsList[currentHeroIdx]));
+        document.getElementById('heroEventGalleryBtn').addEventListener('click', () => openEventGalleryModal(heroEventsList[currentHeroIdx]));
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            if (!document.getElementById('eventGalleryModal').classList.contains('hidden')) closeEventGalleryModal();
+            else if (!document.getElementById('eventInfoModal').classList.contains('hidden')) closeEventInfoModal();
+            else if (!document.getElementById('eventPopupModal').classList.contains('hidden')) closeEventPopupModal();
+        });
+
+        onValue(ref(db, 'settings/events'), (snap) => {
+            const raw = snap.exists() ? snap.val() : {};
+            const statusOrder = { ongoing: 0, ended: 1, upcoming: 2, archived: 3 };
+            allPublicEvents = Object.entries(raw).map(([id, ev]) => ({
+                id,
+                ev: ev || {},
+                state: computeEventState(ev || {})
+            })).sort((a, b) => {
+                if (Boolean(a.ev.isFeatured) !== Boolean(b.ev.isFeatured)) return a.ev.isFeatured ? -1 : 1;
+                if (statusOrder[a.state.status] !== statusOrder[b.state.status]) return statusOrder[a.state.status] - statusOrder[b.state.status];
+                return (b.ev.tanggalSelesai || '').localeCompare(a.ev.tanggalSelesai || '');
+            });
+
+            galleryEventsList = allPublicEvents.filter(item =>
+                Boolean(safeHttpUrl(item.ev.embedUrl)) &&
+                (item.state.status === 'ongoing' || item.state.status === 'ended')
+            );
+            heroEventsList = allPublicEvents.filter(item =>
+                item.ev.showInHero !== false &&
+                (item.state.status === 'ended' || item.state.status === 'ongoing')
+            );
+            popupEventsList = allPublicEvents.filter(item => shouldShowPopupForEvent(item));
+
+            renderHeroEventShowcase();
+            renderDashboardEventGallery();
+
+            const dashEl = document.getElementById('pelanggan-dashboard');
+            const isDashboardOpen = dashEl && !dashEl.classList.contains('hidden');
+            if (!popupShownThisLoad && !isDashboardOpen && popupEventsList.length > 0 && window.location.hash !== '#pelanggan-dashboard') {
+                popupShownThisLoad = true;
+                currentPopupIdx = 0;
+                renderPopupSlide();
+                document.getElementById('eventPopupModal').classList.remove('hidden');
+            }
+        }, (error) => {
+            console.warn('[Event] Tidak dapat memuat settings/events:', error);
+            galleryEventsList = [];
+            heroEventsList = [];
+            popupEventsList = [];
+            renderHeroEventShowcase();
+            renderDashboardEventGallery();
         });
 
         // MESIN REKAPITULASI OTOMATIS (dilindungi guard & try/catch agar tidak pernah memicu infinite loop)
