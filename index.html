@@ -227,7 +227,7 @@
                     <span id="dashGalleryRetentionText"></span>
                 </div>
                 <div class="w-full rounded-2xl overflow-hidden bg-gray-50 h-[400px] md:h-[600px] relative border border-gray-100">
-                    <iframe id="lumaBoothIframe" src="" class="absolute top-0 left-0 w-full h-full" frameborder="0" allow="web-share" allowfullscreen></iframe>
+                    <iframe id="lumaBoothIframe" loading="lazy" class="absolute top-0 left-0 w-full h-full" frameborder="0" allow="web-share" allowfullscreen></iframe>
                 </div>
                 <p class="text-[11px] text-gray-400 mt-2 text-center">Jika galeri tidak muncul di kotak ini, klik tombol <strong>Buka di Tab Baru</strong> di kanan atas.</p>
             </div>
@@ -510,7 +510,7 @@
             </div>
             <div id="eventGallerySwitcher" class="hidden px-4 sm:px-6 py-2.5 bg-purple-50/70 border-b border-purple-100 flex flex-wrap gap-2"></div>
             <div class="flex-1 bg-gray-100 relative">
-                <iframe id="eventGalleryIframe" src="" class="absolute inset-0 w-full h-full bg-white" frameborder="0" allow="web-share" allowfullscreen></iframe>
+                <iframe id="eventGalleryIframe" loading="lazy" class="absolute inset-0 w-full h-full bg-white" frameborder="0" allow="web-share" allowfullscreen></iframe>
             </div>
             <div class="px-4 py-2 bg-gray-50 border-t border-gray-200 text-center text-[11px] text-gray-500">
                 Jika galeri di atas tampak kosong karena pembatasan browser/situs pihak ketiga, silakan klik tombol <strong>Buka di Tab Baru</strong> di kanan atas.
@@ -543,30 +543,31 @@
                 </div>
             </div>
 
-            <!-- Showcase Event Aktif / Baru Berakhir (Masa Tayang 3/5/7 Hari) -->
-            <div id="heroEventShowcase" class="hidden w-full max-w-[260px] sm:max-w-[300px] mx-auto mt-8 z-10 text-center">
-                <div class="relative inline-flex flex-col items-center w-full">
-                    <div class="relative inline-flex items-center justify-center max-w-full">
-                        <span id="heroEventLiveDot" title="Event sedang berlangsung" aria-label="Event sedang berlangsung" class="hidden absolute top-1.5 left-1.5 z-20 flex h-3 w-3 pointer-events-none">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-3 w-3 bg-red-600 shadow-[0_0_8px_rgba(239,68,68,0.9)]"></span>
-                        </span>
-                        <img id="heroEventImg" src="" alt="Banner Event" class="max-h-36 sm:max-h-44 max-w-full w-auto h-auto object-contain hidden drop-shadow-[0_10px_22px_rgba(0,0,0,0.65)] select-none">
-                        <div id="heroEventNoImg" class="hidden h-28 w-44 rounded-2xl bg-gradient-to-br from-purple-700/85 to-indigo-700/85 flex items-center justify-center text-white/90 text-3xl shadow-lg"><i class="fas fa-camera-retro"></i></div>
-                        <button id="heroEventPrevBtn" type="button" aria-label="Event sebelumnya" class="hidden absolute -left-3 sm:-left-9 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/55 hover:bg-black/80 text-white text-xs flex items-center justify-center transition shadow"><i class="fas fa-chevron-left"></i></button>
-                        <button id="heroEventNextBtn" type="button" aria-label="Event berikutnya" class="hidden absolute -right-3 sm:-right-9 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/55 hover:bg-black/80 text-white text-xs flex items-center justify-center transition shadow"><i class="fas fa-chevron-right"></i></button>
-                    </div>
-                    <div class="mt-2.5 flex items-center justify-center gap-2 w-full">
-                        <button id="heroEventInfoBtn" type="button" class="flex-1 bg-white/95 hover:bg-white text-gray-900 text-[11px] font-bold px-3 py-2 rounded-full shadow-lg transition flex items-center justify-center gap-1.5 whitespace-nowrap"><i class="fas fa-info-circle text-purple-600"></i> Info Event</button>
-                        <button id="heroEventGalleryBtn" type="button" class="flex-1 bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white text-[11px] font-bold px-3 py-2 rounded-full shadow-lg transition flex items-center justify-center gap-1.5 whitespace-nowrap"><i class="fas fa-images"></i> Lihat Gallery</button>
-                    </div>
-                </div>
-                <div id="heroEventDots" class="hidden flex justify-center gap-1.5 mt-2.5"></div>
-            </div>
             
             <!-- Mouse Scroll Indicator -->
             <div class="mt-8 md:mt-10 animate-bounce text-white/60 text-3xl z-10">
                 <i class="fas fa-angle-double-down"></i>
+            </div>
+        </section>
+
+        <!-- Section Kartu Event (Di Bawah Hero, Tanpa Badge) -->
+        <section id="heroEventShowcase" class="hidden py-10 bg-gray-50 border-b border-gray-200">
+            <div class="max-w-5xl mx-auto px-4 flex flex-col items-center">
+                <div class="relative w-full max-w-xs sm:max-w-sm">
+                    <div class="bg-white rounded-2xl shadow-lg border border-gray-100 p-4 flex flex-col items-center">
+                        <div class="relative w-full flex items-center justify-center bg-gray-50/70 rounded-xl p-2 min-h-[150px]">
+                            <img id="heroEventImg" src="" alt="Banner Event" class="max-h-48 sm:max-h-56 max-w-full w-auto h-auto object-contain hidden rounded-lg select-none">
+                            <div id="heroEventNoImg" class="hidden h-36 w-full rounded-xl bg-gradient-to-br from-purple-600 to-indigo-600 flex items-center justify-center text-white/90 text-4xl"><i class="fas fa-camera-retro"></i></div>
+                        </div>
+                        <div class="mt-3.5 flex items-center justify-center gap-2.5 w-full">
+                            <button id="heroEventInfoBtn" type="button" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold px-3.5 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 whitespace-nowrap"><i class="fas fa-info-circle text-purple-600"></i> Info Event</button>
+                            <button id="heroEventGalleryBtn" type="button" class="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-md transition flex items-center justify-center gap-1.5 whitespace-nowrap"><i class="fas fa-images"></i> Lihat Gallery</button>
+                        </div>
+                    </div>
+                    <button id="heroEventPrevBtn" type="button" aria-label="Event sebelumnya" class="hidden absolute -left-3 sm:-left-11 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white hover:bg-purple-600 text-gray-700 hover:text-white border border-gray-200 text-xs flex items-center justify-center transition shadow-md"><i class="fas fa-chevron-left"></i></button>
+                    <button id="heroEventNextBtn" type="button" aria-label="Event berikutnya" class="hidden absolute -right-3 sm:-right-11 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white hover:bg-purple-600 text-gray-700 hover:text-white border border-gray-200 text-xs flex items-center justify-center transition shadow-md"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div id="heroEventDots" class="hidden flex justify-center gap-1.5 mt-3.5"></div>
             </div>
         </section>
 
@@ -1089,7 +1090,7 @@
         function closeEventGalleryModal() {
             document.getElementById('eventGalleryModal').classList.add('hidden');
             const iframe = document.getElementById('eventGalleryIframe');
-            iframe.src = '';
+            iframe.removeAttribute('src');
         }
 
         function renderPopupSlide() {
@@ -1118,12 +1119,11 @@
             const box = document.getElementById('heroEventShowcase');
             if (!heroEventsList.length) { box.classList.add('hidden'); return; }
             currentHeroIdx = (currentHeroIdx + heroEventsList.length) % heroEventsList.length;
-            const { ev, state } = heroEventsList[currentHeroIdx];
+            const { ev } = heroEventsList[currentHeroIdx];
             const img = document.getElementById('heroEventImg'), noImg = document.getElementById('heroEventNoImg');
             const bUrl = safeHttpUrl(ev.bannerUrl);
             if (bUrl) { img.src = bUrl; img.alt = ev.namaEvent || 'Banner Event'; img.classList.remove('hidden'); noImg.classList.add('hidden'); }
-            else { img.src = ''; img.classList.add('hidden'); noImg.classList.remove('hidden'); }
-            document.getElementById('heroEventLiveDot').classList.toggle('hidden', state.status !== 'ongoing');
+            else { img.removeAttribute('src'); img.classList.add('hidden'); noImg.classList.remove('hidden'); }
             document.getElementById('heroEventGalleryBtn').classList.toggle('hidden', !safeHttpUrl(ev.embedUrl));
             const prev = document.getElementById('heroEventPrevBtn'), next = document.getElementById('heroEventNextBtn'), dots = document.getElementById('heroEventDots');
             dots.replaceChildren();
@@ -1131,8 +1131,8 @@
             prev.classList.toggle('hidden', !multi); next.classList.toggle('hidden', !multi); dots.classList.toggle('hidden', !multi);
             if (multi) heroEventsList.forEach((_, i) => {
                 const d = document.createElement('button'); d.type = 'button';
-                d.className = i === currentHeroIdx ? 'w-5 h-1.5 rounded-full bg-amber-400 transition-all' : 'w-1.5 h-1.5 rounded-full bg-white/40 hover:bg-white/70 transition-all';
-                d.setAttribute('aria-label', 'Event Hero ' + (i + 1));
+                d.className = i === currentHeroIdx ? 'w-5 h-1.5 rounded-full bg-purple-600 transition-all' : 'w-1.5 h-1.5 rounded-full bg-gray-300 hover:bg-gray-400 transition-all';
+                d.setAttribute('aria-label', 'Event ' + (i + 1));
                 d.addEventListener('click', () => { currentHeroIdx = i; renderHeroEventShowcase(); });
                 dots.appendChild(d);
             });
@@ -1149,6 +1149,11 @@
             const retBanner = document.getElementById('dashGalleryRetentionBanner');
             const retText = document.getElementById('dashGalleryRetentionText');
             if (!container || !iframe) return;
+            const dashRoot = document.getElementById('pelanggan-dashboard');
+            if (!dashRoot || dashRoot.classList.contains('hidden')) {
+                if (iframe.getAttribute('src')) iframe.removeAttribute('src');
+                return;
+            }
 
             if (galleryEventsList.length > 0) {
                 let selected = galleryEventsList.find(item => item.id === currentDashGalleryId) || galleryEventsList[0];
@@ -1214,7 +1219,7 @@
                 container.classList.remove('hidden');
             } else {
                 container.classList.add('hidden');
-                if (iframe.getAttribute('src') !== '') iframe.src = '';
+                if (iframe.getAttribute('src')) iframe.removeAttribute('src');
             }
         }
 
@@ -1247,6 +1252,10 @@
         });
 
         document.getElementById('closeEventGalleryBtn').addEventListener('click', closeEventGalleryModal);
+        const _dashElForGallery = document.getElementById('pelanggan-dashboard');
+        if (_dashElForGallery && typeof MutationObserver !== 'undefined') {
+            new MutationObserver(() => renderDashboardEventGallery()).observe(_dashElForGallery, { attributes: true, attributeFilter: ['class'] });
+        }
         document.getElementById('eventGalleryModal').addEventListener('click', (e) => {
             if (e.target.id === 'eventGalleryModal') closeEventGalleryModal();
         });
