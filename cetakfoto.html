@@ -14,6 +14,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
     <!-- LocalForage (IndexedDB Wrapper) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
+    <!-- JSZip (Ekstrak Galeri ZIP Booth.Events Langsung di Browser) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <!-- Dynamic @page size style untuk Print Native -->
     <style id="dynamic-print-style">
         @media print {
@@ -146,14 +148,18 @@
                 position: static !important;
                 background: #ffffff !important;
             }
-            #view-print {
+            body:not(.print-mode-booth) #view-print {
                 opacity: 1 !important;
                 pointer-events: auto !important;
             }
-            #print-area, #print-area * {
+            body:not(.print-mode-booth) #view-booth {
+                display: none !important;
+            }
+            body:not(.print-mode-booth) #print-area,
+            body:not(.print-mode-booth) #print-area * {
                 visibility: visible !important;
             }
-            #print-area {
+            body:not(.print-mode-booth) #print-area {
                 position: static !important;
                 display: block !important;
                 margin: 0 !important;
@@ -161,7 +167,36 @@
                 gap: 0 !important;
                 width: auto !important;
             }
-            .print-page-wrapper {
+            body.print-mode-booth #view-print {
+                display: none !important;
+            }
+            body.print-mode-booth #view-booth,
+            body.print-mode-booth #booth-paper-container {
+                display: block !important;
+                height: auto !important;
+                min-height: 0 !important;
+                width: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                position: static !important;
+                background: #ffffff !important;
+                opacity: 1 !important;
+                pointer-events: auto !important;
+            }
+            body.print-mode-booth #booth-print-area,
+            body.print-mode-booth #booth-print-area * {
+                visibility: visible !important;
+            }
+            body.print-mode-booth #booth-print-area {
+                position: static !important;
+                display: block !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                gap: 0 !important;
+                width: auto !important;
+            }
+            .print-page-wrapper, .booth-page-wrapper {
                 display: block !important;
                 margin: 0 !important;
                 padding: 0 !important;
@@ -172,17 +207,17 @@
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
             }
-            .print-page-wrapper:last-child {
+            .print-page-wrapper:last-child, .booth-page-wrapper:last-child {
                 page-break-after: auto !important;
                 break-after: auto !important;
             }
-            .print-page-scale-box {
+            .print-page-scale-box, .booth-page-scale-box {
                 transform: none !important;
                 width: auto !important;
                 height: auto !important;
                 margin: 0 !important;
             }
-            .print-page {
+            .print-page, .booth-sheet {
                 box-shadow: none !important;
                 margin: 0 !important;
                 page-break-inside: avoid !important;
@@ -191,6 +226,42 @@
             .print-page.paper-padding-margin { padding: 5mm !important; }
             .print-page.paper-padding-nomargin { padding: 0 !important; }
             .no-print { display: none !important; }
+        }
+        /* Styling Lembar Photobooth */
+        .booth-page-wrapper { position: relative; }
+        .booth-page-scale-box {
+            transform-origin: top center;
+            transition: transform 0.15s ease;
+        }
+        .booth-sheet {
+            background: #ffffff;
+            position: relative;
+            box-sizing: border-box;
+            overflow: hidden;
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.7);
+        }
+        .booth-slot {
+            position: absolute;
+            overflow: hidden;
+            box-sizing: border-box;
+            background: #ffffff;
+        }
+        .booth-slot.has-cut-guide {
+            outline: 0.25mm dashed rgba(113,113,122,0.65);
+            outline-offset: -0.125mm;
+        }
+        .booth-slot-empty {
+            position: absolute;
+            box-sizing: border-box;
+            border: 0.3mm dashed #cbd5e1;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
         }
     </style>
 </head>
@@ -252,6 +323,10 @@
             <button type="button" id="nav-print" class="px-3 lg:px-4 py-1 text-zinc-400 hover:text-zinc-200 rounded-md text-xs font-bold tracking-wide transition flex items-center gap-1.5 whitespace-nowrap">
                 <i class="fa-solid fa-print"></i> Print Studio
                 <span id="badge-print" class="bg-zinc-700 text-zinc-200 text-[10px] px-1.5 py-0.2 rounded-full font-extrabold">0</span>
+            </button>
+            <button type="button" id="nav-booth" class="px-3 lg:px-4 py-1 text-zinc-400 hover:text-zinc-200 rounded-md text-xs font-bold tracking-wide transition flex items-center gap-1.5 whitespace-nowrap">
+                <i class="fa-solid fa-camera-retro"></i> Photobooth
+                <span id="badge-booth" class="bg-zinc-700 text-zinc-200 text-[10px] px-1.5 py-0.2 rounded-full font-extrabold">0</span>
             </button>
         </div>
 
@@ -718,6 +793,220 @@
             </div>
         </section>
 
+        <!-- ============================================== -->
+        <!-- MODULE 3: PHOTOBOOTH PRINT (EVENT / STRIP MODE) -->
+        <!-- ============================================== -->
+        <section id="view-booth" class="opacity-0 pointer-events-none flex-1 flex w-full h-full absolute inset-0 bg-[#121214] z-0 transition-opacity duration-200 min-w-0 min-h-0">
+            <!-- KOLOM KIRI: SUMBER FOTO, PRESET BOOTH & ANTRIAN -->
+            <aside class="w-80 xl:w-96 bg-[#18181b] border-r border-zinc-800 flex flex-col shadow-xl z-10 no-print shrink-0 min-h-0">
+                <div class="p-3.5 border-b border-zinc-800 bg-zinc-900/50 flex justify-between items-center gap-2 shrink-0">
+                    <div>
+                        <h2 class="font-bold text-sm text-zinc-100 uppercase tracking-wider"><i class="fa-solid fa-camera-retro text-emerald-400 mr-1.5"></i> Photobooth Print</h2>
+                        <p class="text-[11px] text-zinc-400 mt-0.5">Cetak cepat strip 2×6", 4R, A4 &amp; F4</p>
+                    </div>
+                    <span id="booth-sheet-count-badge" class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold px-2 py-1 rounded whitespace-nowrap">0 Hal</span>
+                </div>
+
+                <div class="flex-1 overflow-y-auto divide-y divide-zinc-800/80 min-h-0">
+                    <!-- 1. Import Cepat: Multi-File, ZIP Galeri, Paste, Filmstrip -->
+                    <div class="p-3 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400"><i class="fa-solid fa-file-import text-sky-400 mr-1"></i> Sumber Foto Event</span>
+                            <button type="button" id="btn-booth-pull-filmstrip" class="text-[10px] text-sky-400 hover:underline whitespace-nowrap" title="Salin semua foto dari Filmstrip Develop">Tarik dari Filmstrip</button>
+                        </div>
+
+                        <label id="booth-dropzone" class="block border border-dashed border-zinc-600 hover:border-emerald-400 hover:bg-emerald-500/5 rounded-lg p-3 text-center cursor-pointer transition bg-zinc-900/60">
+                            <i class="fa-solid fa-cloud-arrow-up text-lg text-emerald-400 mb-1 block"></i>
+                            <span class="text-[11px] font-semibold text-zinc-200 block">Pilih / Seret Foto atau ZIP Galeri</span>
+                            <span class="text-[10px] text-zinc-500 block mt-0.5">Mendukung JPG, PNG, WEBP, atau .ZIP Booth.Events</span>
+                            <input type="file" id="booth-file-input" accept="image/*,.zip,application/zip" multiple class="hidden">
+                        </label>
+                        <p class="text-[10px] text-zinc-500 leading-snug">Tips cepat: klik kanan <b>Salin Gambar</b> di tab galeri <code>shared.gallery</code> lalu tekan <b>Ctrl+V</b> di sini.</p>
+                    </div>
+
+                    <!-- 2. Ambil dari Link Gambar / Endpoint Proxy Booth.Events -->
+                    <div class="p-3 space-y-2">
+                        <div class="flex justify-between items-center gap-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400"><i class="fa-solid fa-link text-amber-400 mr-1"></i> Link Booth.Events / URL</span>
+                            <button type="button" id="btn-booth-proxy-help" class="text-[10px] text-amber-400 hover:underline whitespace-nowrap"><i class="fa-regular fa-circle-question mr-0.5"></i> Panduan CORS &amp; API</button>
+                        </div>
+                        <textarea id="booth-url-input" rows="2" placeholder="Tempel URL gambar langsung (1/baris) atau URL proxy JSON Booth.Events..." class="w-full bg-zinc-900 border border-zinc-700 rounded p-2 text-[11px] text-zinc-100 outline-none focus:border-emerald-500 resize-y"></textarea>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="booth-filter-text" placeholder="Filter nama (opsional, mis: strip)" class="flex-1 min-w-0 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-[10px] text-zinc-200 outline-none focus:border-emerald-500">
+                            <label class="flex items-center gap-1 text-[10px] text-zinc-400 cursor-pointer whitespace-nowrap" title="Ambil ulang otomatis setiap 15 detik (khusus URL JSON Proxy)">
+                                <input type="checkbox" id="booth-auto-poll" class="accent-emerald-500 rounded">
+                                <span>Auto 15d</span>
+                            </label>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button type="button" id="btn-booth-fetch-url" class="flex-1 bg-amber-600 hover:bg-amber-500 text-white py-1.5 rounded text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-download"></i> Ambil Foto
+                            </button>
+                            <a id="booth-open-gallery-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-sky-400 px-2.5 py-1.5 rounded text-[11px] font-semibold transition items-center gap-1 whitespace-nowrap">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka
+                            </a>
+                        </div>
+                        <div id="booth-fetch-status" class="hidden text-[10px] rounded p-2 leading-relaxed border"></div>
+                    </div>
+
+                    <!-- 3. Pengaturan Preset Kertas & Tata Letak Booth -->
+                    <div class="p-3 space-y-2.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block"><i class="fa-solid fa-table-cells-large text-emerald-400 mr-1"></i> Preset Tata Letak Cetak</span>
+                        <div>
+                            <select id="booth-preset" class="w-full border border-zinc-700 rounded p-2 bg-zinc-900 text-zinc-100 outline-none focus:border-emerald-500 text-xs font-medium">
+                                <option value="2strip-4r" selected>2 Strip (2×6") / Kertas 4R (102×152 mm)</option>
+                                <option value="1full-4r">1 Foto Full 4R (102×152 mm)</option>
+                                <option value="4strip-a4">4 Strip (51×152 mm) / A4 (210×297 mm)</option>
+                                <option value="8strip-f4">8 Strip (51×152 mm) / F4 (215×330 mm)</option>
+                                <option value="8strip-a4-fit">8 Strip Fit (~49×143 mm) / A4</option>
+                                <option value="4foto-a4">4 Foto 3R (89×127 mm) / A4</option>
+                                <option value="2foto-a4-4r">2 Foto 4R (102×152 mm) / A4</option>
+                                <option value="4foto-a4-fit">4 Foto Fit (~99×142.5 mm) / A4</option>
+                            </select>
+                            <p id="booth-preset-note" class="text-[10px] text-emerald-400/90 mt-1 font-mono">Slot: 51 × 152 mm (Presisi 100%)</p>
+                        </div>
+
+                        <div>
+                            <label for="booth-dup-mode" class="block text-[10px] text-zinc-400 mb-1">Mode Isi Slot / Duplikat Strip</label>
+                            <select id="booth-dup-mode" class="w-full border border-zinc-700 rounded p-1.5 bg-zinc-900 text-zinc-200 outline-none focus:border-emerald-500 text-[11px]">
+                                <option value="dup-2" selected>Duplikat Otomatis ×2 (1 Foto = 2 Strip)</option>
+                                <option value="seq">Berurutan (1 Foto = 1 Slot)</option>
+                                <option value="fill-sheet">Penuhi 1 Lembar per Foto</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label for="booth-fit-mode" class="block text-[10px] text-zinc-400 mb-1">Pasang Foto</label>
+                                <select id="booth-fit-mode" class="w-full border border-zinc-700 rounded p-1.5 bg-zinc-900 text-zinc-200 text-[11px] outline-none">
+                                    <option value="cover" selected>Isi Penuh (Cover)</option>
+                                    <option value="contain">Utuh (Contain)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="booth-zoom" class="block text-[10px] text-zinc-400 mb-1">Zoom Pratinjau</label>
+                                <select id="booth-zoom" class="w-full border border-zinc-700 rounded p-1.5 bg-zinc-900 text-zinc-200 text-[11px] outline-none">
+                                    <option value="fit" selected>Pas Layar</option>
+                                    <option value="0.5">50%</option>
+                                    <option value="0.75">75%</option>
+                                    <option value="1">100%</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="booth-margin-mm" class="block text-[10px] text-zinc-400 mb-1">Margin Luar (mm)</label>
+                                <input type="number" id="booth-margin-mm" min="0" max="15" step="0.5" value="0" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-[11px] text-zinc-100 outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label for="booth-gap-mm" class="block text-[10px] text-zinc-400 mb-1">Jarak Slot (mm)</label>
+                                <input type="number" id="booth-gap-mm" min="0" max="8" step="0.5" value="0" class="w-full bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-[11px] text-zinc-100 outline-none focus:border-emerald-500">
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5 pt-0.5 text-[11px] text-zinc-300">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="booth-auto-rotate" class="accent-emerald-500 rounded" checked>
+                                <span>Putar otomatis sesuaikan orientasi slot</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="booth-cut-lines" class="accent-emerald-500 rounded" checked>
+                                <span>Tampilkan garis potong putus-putus</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="booth-only-unprinted" class="accent-emerald-500 rounded">
+                                <span>Hanya cetak foto berstatus <b>BARU</b></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 4. Antrian Foto Booth -->
+                    <div class="p-3 space-y-2">
+                        <div class="flex justify-between items-center gap-2">
+                            <span id="booth-queue-stats" class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Antrian (0 Foto)</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="btn-booth-reset-printed" class="text-[10px] text-sky-400 hover:underline whitespace-nowrap" title="Ubah semua status menjadi BARU">Reset Cetak</button>
+                                <button type="button" id="btn-booth-clear-all" class="text-[10px] text-rose-400 hover:underline whitespace-nowrap">Hapus Semua</button>
+                            </div>
+                        </div>
+                        <div id="booth-queue-list" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
+                        <p id="booth-queue-empty" class="text-[11px] text-zinc-500 text-center py-4 border border-dashed border-zinc-700 rounded">
+                            Antrian kosong. Seret foto/ZIP atau tekan <b>Ctrl+V</b> untuk mulai mencetak.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="p-3.5 border-t border-zinc-800 bg-zinc-900/60 flex flex-col gap-2 shrink-0">
+                    <button type="button" id="btn-booth-download-jpg" class="w-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 py-2 rounded text-xs font-bold shadow transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-download text-amber-400"></i> Unduh Lembar (JPG 300 DPI)
+                    </button>
+                    <div class="flex gap-2">
+                        <button type="button" id="btn-booth-fullscreen" class="bg-zinc-800 text-zinc-200 border border-zinc-700 px-3.5 py-2 rounded hover:bg-zinc-700 transition flex items-center justify-center" title="Pratinjau Layar Penuh">
+                            <i class="fa-solid fa-expand"></i>
+                        </button>
+                        <button type="button" id="btn-booth-print" class="flex-1 bg-emerald-600 text-white py-2 rounded text-xs font-bold hover:bg-emerald-500 shadow transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-print"></i> Cetak &amp; Tandai Tercetak
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- KOLOM KANAN: PREVIEW LEMBAR PHOTOBOOTH -->
+            <div class="flex-1 paper-container relative overflow-auto min-w-0" id="booth-paper-container">
+                <button type="button" id="btn-booth-close-fs" class="hidden fixed top-5 right-6 z-[70] bg-rose-600 text-white px-4 py-2 rounded-lg font-bold shadow-2xl hover:bg-rose-700 transition items-center gap-2 no-print text-xs">
+                    <i class="fa-solid fa-xmark"></i> Tutup Layar Penuh
+                </button>
+                <div id="booth-print-area" class="z-10 pt-2 pb-16 w-full flex flex-col items-center gap-8"></div>
+            </div>
+        </section>
+
+        <!-- MODAL PANDUAN CORS & PROXY BOOTH.EVENTS -->
+        <div id="booth-proxy-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[110] items-center justify-center p-4 no-print">
+            <div class="bg-[#18181b] border border-zinc-700 rounded-xl shadow-2xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-zinc-800 flex justify-between items-center">
+                    <h3 class="text-sm font-bold text-zinc-100"><i class="fa-solid fa-plug text-amber-400 mr-2"></i>Koneksi Galeri Booth.Events ke StudioPro</h3>
+                    <button type="button" id="btn-close-proxy-modal" class="text-zinc-400 hover:text-white w-7 h-7 rounded hover:bg-zinc-800 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="p-5 overflow-y-auto text-xs text-zinc-300 space-y-3 leading-relaxed">
+                    <p><b>Mengapa link <code>shared.gallery/...</code> tidak bisa ditarik langsung oleh halaman HTML?</b><br>
+                    API resmi Booth.Events (<code>api.booth.events</code>) tidak mengirim header <b>CORS</b> dan mewajibkan API key disimpan di sisi server (bukan di browser), sehingga browser memblokir pengambilan langsung lintas domain.</p>
+                    <div class="grid sm:grid-cols-2 gap-2.5">
+                        <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-3 space-y-1">
+                            <div class="font-bold text-emerald-400">Opsi 1 — Gratis &amp; Tanpa API (Langsung)</div>
+                            <p class="text-[11px] text-zinc-400">• Di dashboard Booth.Events → <b>Edit Event → Details</b>, matikan opsi <i>"Only you &amp; guests with the super passcode can download the gallery ZIP"</i>.<br>• Unduh file <b>.ZIP</b> galeri, lalu seret ke kotak upload Photobooth — otomatis diekstrak!<br>• Atau klik kanan foto di galeri → <b>Copy Image</b> → tekan <b>Ctrl+V</b> di tab Photobooth.</p>
+                        </div>
+                        <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-3 space-y-1">
+                            <div class="font-bold text-amber-400">Opsi 2 — Otomatis Live (Booth.Events Pro+)</div>
+                            <p class="text-[11px] text-zinc-400">• <b>Cloud Sync:</b> Hubungkan <b>Google Drive</b> / <b>Dropbox</b> di <i>Account → Sharing settings</i> agar foto masuk otomatis ke folder laptop.<br>• <b>API / Webhook:</b> Buat proxy server kecil (mis. Cloudflare Worker) dengan key dari <i>Account → API Access</i> (butuh Pro+/Enterprise) yang mengembalikan JSON <code>{ "photos": [{ "url": "...", "name": "..." }] }</code>.</p>
+                        </div>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-zinc-200 text-[11px]">Format JSON Proxy yang Diterima Mode Photobooth:</span>
+                            <button type="button" id="btn-copy-proxy-snippet" class="text-[10px] bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 px-2 py-0.5 rounded text-sky-400">Salin Contoh Worker</button>
+                        </div>
+                        <pre id="booth-proxy-snippet" class="bg-[#09090b] border border-zinc-800 rounded p-3 text-[10px] text-zinc-300 overflow-x-auto font-mono">// Cloudflare Worker (simpan BOOTH_API_KEY di Environment Variables / Secret)
+// Cek skema endpoint media/sessions terbaru di: https://api.booth.events/v1/docs
+export default {
+  async fetch(req, env) {
+    const headers = {
+      'Access-Control-Allow-Origin': '*',
+      'Content-Type': 'application/json'
+    };
+    const r = await fetch('https://api.booth.events/v1/events', {
+      headers: { 'Authorization': 'Bearer ' + env.BOOTH_API_KEY }
+    });
+    const data = await r.json();
+    // Map URL gambar dari endpoint media event ke format berikut:
+    return new Response(JSON.stringify({ photos: [], events: data }), { headers });
+  }
+};</pre>
+                    </div>
+                    <p class="text-[10px] text-zinc-500">Catatan: URL gambar dari API Booth.Events bersifat langsung dapat diunduh browser tanpa auth, namun memiliki masa berlaku terbatas — segera cetak atau unduh JPG 300 DPI setelah ditarik.</p>
+                </div>
+            </div>
+        </div>
+
     </main>
 
     <!-- SCRIPT APLIKASI (LIGHTROOM ENGINE + MULTI-PAGE PRINT + LOSSLESS BLOB) -->
@@ -725,7 +1014,70 @@
         import { removeBackground } from 'https://esm.sh/@imgly/background-removal@1.5.5?bundle';
 
         const LAYOUT_STORAGE_KEY = 'print_layout_v1';
+        const BOOTH_SETTINGS_KEY = 'booth_settings_v1';
         const PX_PER_MM_96 = 96 / 25.4;
+
+        const BOOTH_PRESETS = {
+            '2strip-4r': {
+                label: '2 Strip (2×6") / Kertas 4R',
+                pageW: 102, pageH: 152, cols: 2, rows: 1,
+                defaultMargin: 0, defaultGap: 0, defaultDup: 'dup-2',
+                slotNote: 'Slot: 51 × 152 mm (Presisi 100%)'
+            },
+            '1full-4r': {
+                label: '1 Foto Full 4R (102×152 mm)',
+                pageW: 102, pageH: 152, cols: 1, rows: 1,
+                defaultMargin: 0, defaultGap: 0, defaultDup: 'seq',
+                slotNote: 'Slot: 102 × 152 mm (Borderless)'
+            },
+            '4strip-a4': {
+                label: '4 Strip (51×152 mm) / A4',
+                pageW: 210, pageH: 297, cols: 4, rows: 1,
+                fixedSlotW: 51, fixedSlotH: 152,
+                defaultMargin: 3, defaultGap: 0, defaultDup: 'dup-2',
+                slotNote: 'Slot: 51 × 152 mm (Presisi 100%)'
+            },
+            '8strip-f4': {
+                label: '8 Strip (51×152 mm) / F4',
+                pageW: 215, pageH: 330, cols: 4, rows: 2,
+                fixedSlotW: 51, fixedSlotH: 152,
+                defaultMargin: 3, defaultGap: 0, defaultDup: 'dup-2',
+                slotNote: 'Slot: 51 × 152 mm (Presisi 100%)'
+            },
+            '8strip-a4-fit': {
+                label: '8 Strip Fit (~49×143 mm) / A4',
+                pageW: 210, pageH: 297, cols: 4, rows: 2,
+                defaultMargin: 5, defaultGap: 1, defaultDup: 'dup-2',
+                slotNote: 'Slot: ~49 × 143 mm (Fit A4 ~94%)'
+            },
+            '4foto-a4': {
+                label: '4 Foto 3R (89×127 mm) / A4',
+                pageW: 210, pageH: 297, cols: 2, rows: 2,
+                fixedSlotW: 89, fixedSlotH: 127,
+                defaultMargin: 8, defaultGap: 4, defaultDup: 'seq',
+                slotNote: 'Slot: 89 × 127 mm (Standar 3R)'
+            },
+            '2foto-a4-4r': {
+                label: '2 Foto 4R (102×152 mm) / A4',
+                pageW: 210, pageH: 297, cols: 2, rows: 1,
+                fixedSlotW: 102, fixedSlotH: 152,
+                defaultMargin: 3, defaultGap: 0, defaultDup: 'seq',
+                slotNote: 'Slot: 102 × 152 mm (Presisi 100%)'
+            },
+            '4foto-a4-fit': {
+                label: '4 Foto Fit (~99×142.5 mm) / A4',
+                pageW: 210, pageH: 297, cols: 2, rows: 2,
+                defaultMargin: 5, defaultGap: 2, defaultDup: 'seq',
+                slotNote: 'Slot: ~99 × 142.5 mm (Hampir 4R)'
+            }
+        };
+
+        let activeModule = 'edit';
+        let boothItems = [];
+        const boothSourceUrlCache = new Map();
+        const boothRotatedUrlCache = new Map();
+        let boothPollTimer = null;
+        let lastBoothPollUrl = '';
 
         let idSeq = 0;
         let cropper = null;
@@ -865,6 +1217,46 @@
 
             btnFullscreen: document.getElementById('btn-fullscreen'),
             btnCloseFs: document.getElementById('btn-close-fs'),
+
+            navBooth: document.getElementById('nav-booth'),
+            viewBooth: document.getElementById('view-booth'),
+            badgeBooth: document.getElementById('badge-booth'),
+            boothSheetCountBadge: document.getElementById('booth-sheet-count-badge'),
+            boothDropzone: document.getElementById('booth-dropzone'),
+            boothFileInput: document.getElementById('booth-file-input'),
+            btnBoothPullFilmstrip: document.getElementById('btn-booth-pull-filmstrip'),
+            boothUrlInput: document.getElementById('booth-url-input'),
+            boothFilterText: document.getElementById('booth-filter-text'),
+            boothAutoPoll: document.getElementById('booth-auto-poll'),
+            btnBoothFetchUrl: document.getElementById('btn-booth-fetch-url'),
+            boothOpenGalleryLink: document.getElementById('booth-open-gallery-link'),
+            boothFetchStatus: document.getElementById('booth-fetch-status'),
+            btnBoothProxyHelp: document.getElementById('btn-booth-proxy-help'),
+            boothProxyModal: document.getElementById('booth-proxy-modal'),
+            btnCloseProxyModal: document.getElementById('btn-close-proxy-modal'),
+            btnCopyProxySnippet: document.getElementById('btn-copy-proxy-snippet'),
+            boothProxySnippet: document.getElementById('booth-proxy-snippet'),
+            boothPreset: document.getElementById('booth-preset'),
+            boothPresetNote: document.getElementById('booth-preset-note'),
+            boothDupMode: document.getElementById('booth-dup-mode'),
+            boothFitMode: document.getElementById('booth-fit-mode'),
+            boothZoom: document.getElementById('booth-zoom'),
+            boothMarginMm: document.getElementById('booth-margin-mm'),
+            boothGapMm: document.getElementById('booth-gap-mm'),
+            boothAutoRotate: document.getElementById('booth-auto-rotate'),
+            boothCutLines: document.getElementById('booth-cut-lines'),
+            boothOnlyUnprinted: document.getElementById('booth-only-unprinted'),
+            boothQueueStats: document.getElementById('booth-queue-stats'),
+            btnBoothResetPrinted: document.getElementById('btn-booth-reset-printed'),
+            btnBoothClearAll: document.getElementById('btn-booth-clear-all'),
+            boothQueueList: document.getElementById('booth-queue-list'),
+            boothQueueEmpty: document.getElementById('booth-queue-empty'),
+            btnBoothDownloadJpg: document.getElementById('btn-booth-download-jpg'),
+            btnBoothFullscreen: document.getElementById('btn-booth-fullscreen'),
+            btnBoothCloseFs: document.getElementById('btn-booth-close-fs'),
+            btnBoothPrint: document.getElementById('btn-booth-print'),
+            boothPaperContainer: document.getElementById('booth-paper-container'),
+            boothPrintArea: document.getElementById('booth-print-area'),
         };
 
         // --- HELPER UTILITIES ---
@@ -936,6 +1328,9 @@
         // --- CETAK NATIVE ELECTRON (DENGAN FALLBACK BROWSER AMAN) ---
         dom.btnPrintNative.addEventListener('click', () => {
             if (placedPrintItems.length === 0) return alert('Lembar kertas cetak masih kosong!');
+            document.body.classList.remove('print-mode-booth');
+            const { pageW, pageH } = getActivePaperDimensionsMm();
+            updateDynamicPrintPageCss(pageW, pageH);
             const isElectron = typeof window !== 'undefined' &&
                 window.process && window.process.versions && window.process.versions.electron &&
                 typeof require === 'function';
@@ -950,34 +1345,52 @@
             window.print();
         });
 
-        // --- NAVIGASI MODULE (DEVELOP vs PRINT) ---
+        // --- NAVIGASI MODULE (DEVELOP vs PRINT vs PHOTOBOOTH) ---
         function switchView(target) {
+            activeModule = target;
+            const inactiveNav = 'px-3 lg:px-4 py-1 text-zinc-400 hover:text-zinc-200 rounded-md text-xs font-bold tracking-wide transition flex items-center gap-1.5 whitespace-nowrap';
+            const activeNavSky = 'px-3 lg:px-4 py-1 bg-zinc-800 text-sky-400 rounded-md text-xs font-bold tracking-wide transition flex items-center gap-1.5 shadow-sm whitespace-nowrap';
+            const activeNavEmerald = 'px-3 lg:px-4 py-1 bg-zinc-800 text-emerald-400 rounded-md text-xs font-bold tracking-wide transition flex items-center gap-1.5 shadow-sm whitespace-nowrap';
+
+            dom.navEdit.className = target === 'edit' ? activeNavSky : inactiveNav;
+            dom.navPrint.className = target === 'print' ? activeNavSky : inactiveNav;
+            dom.navBooth.className = target === 'booth' ? activeNavEmerald : inactiveNav;
+
+            const views = [
+                { el: dom.viewEdit, on: target === 'edit' },
+                { el: dom.viewPrint, on: target === 'print' },
+                { el: dom.viewBooth, on: target === 'booth' }
+            ];
+            views.forEach(v => {
+                if (v.on) {
+                    v.el.classList.remove('opacity-0', 'pointer-events-none', 'z-0');
+                    v.el.classList.add('opacity-100', 'z-10');
+                } else {
+                    v.el.classList.remove('opacity-100', 'z-10');
+                    v.el.classList.add('opacity-0', 'pointer-events-none', 'z-0');
+                }
+            });
+
+            document.body.classList.toggle('print-mode-booth', target === 'booth');
+
             if (target === 'edit') {
-                dom.navEdit.className = 'px-3 lg:px-4 py-1 bg-zinc-800 text-sky-400 rounded-md text-xs font-bold tracking-wide transition flex items-center gap-1.5 shadow-sm whitespace-nowrap';
-                dom.navPrint.className = 'px-3 lg:px-4 py-1 text-zinc-400 hover:text-zinc-200 rounded-md text-xs font-bold tracking-wide transition flex items-center gap-1.5 whitespace-nowrap';
-                dom.viewEdit.classList.remove('opacity-0', 'pointer-events-none', 'z-0');
-                dom.viewEdit.classList.add('opacity-100', 'z-10');
-                dom.viewPrint.classList.remove('opacity-100', 'z-10');
-                dom.viewPrint.classList.add('opacity-0', 'pointer-events-none', 'z-0');
                 syncTextOverlayPosition();
-            } else {
-                dom.navPrint.className = 'px-3 lg:px-4 py-1 bg-zinc-800 text-sky-400 rounded-md text-xs font-bold tracking-wide transition flex items-center gap-1.5 shadow-sm whitespace-nowrap';
-                dom.navEdit.className = 'px-3 lg:px-4 py-1 text-zinc-400 hover:text-zinc-200 rounded-md text-xs font-bold tracking-wide transition flex items-center gap-1.5 whitespace-nowrap';
-                dom.viewPrint.classList.remove('opacity-0', 'pointer-events-none', 'z-0');
-                dom.viewPrint.classList.add('opacity-100', 'z-10');
-                dom.viewEdit.classList.remove('opacity-100', 'z-10');
-                dom.viewEdit.classList.add('opacity-0', 'pointer-events-none', 'z-0');
+            } else if (target === 'print') {
                 renderMultiPagePaper();
+            } else if (target === 'booth') {
+                renderBoothPages();
             }
         }
         dom.navEdit.addEventListener('click', () => switchView('edit'));
         dom.navPrint.addEventListener('click', () => switchView('print'));
+        dom.navBooth.addEventListener('click', () => switchView('booth'));
 
         // --- INIT DATABASE CACHE ---
         localforage.config({ name: 'StudioProDB', storeName: 'photos' });
         (async function initApp() {
             await loadCache();
             await loadPrintStateFromCache();
+            await loadBoothStateFromCache();
         })();
 
         async function loadCache() {
@@ -3101,6 +3514,1139 @@
 
         dom.btnFullscreen.addEventListener('click', toggleFullscreenLayout);
         dom.btnCloseFs.addEventListener('click', toggleFullscreenLayout);
+
+        // =========================================================================
+        // FITUR 3: ENGINE MODE CETAK PHOTOBOOTH (STRIP 2x6", 4R, A4, F4, ZIP, PROXY)
+        // =========================================================================
+
+        function setBoothStatus(msg, tone = 'info') {
+            if (!msg) {
+                dom.boothFetchStatus.classList.add('hidden');
+                dom.boothFetchStatus.textContent = '';
+                return;
+            }
+            const styles = {
+                info: 'bg-sky-500/10 border-sky-500/30 text-sky-300',
+                ok: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300',
+                warn: 'bg-amber-500/10 border-amber-500/30 text-amber-200',
+                err: 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+            };
+            dom.boothFetchStatus.className = `text-[10px] rounded p-2 leading-relaxed border ${styles[tone] || styles.info}`;
+            dom.boothFetchStatus.textContent = msg;
+            dom.boothFetchStatus.classList.remove('hidden');
+        }
+
+        function showBoothGalleryLink(rawUrl) {
+            try {
+                const u = new URL(rawUrl);
+                if (u.protocol === 'http:' || u.protocol === 'https:') {
+                    dom.boothOpenGalleryLink.href = u.href;
+                    dom.boothOpenGalleryLink.classList.remove('hidden');
+                    dom.boothOpenGalleryLink.classList.add('flex');
+                    return;
+                }
+            } catch (_) {}
+            dom.boothOpenGalleryLink.classList.add('hidden');
+            dom.boothOpenGalleryLink.classList.remove('flex');
+        }
+
+        function hideBoothGalleryLink() {
+            dom.boothOpenGalleryLink.classList.add('hidden');
+            dom.boothOpenGalleryLink.classList.remove('flex');
+        }
+
+        function getBoothSettings() {
+            const presetKey = BOOTH_PRESETS[dom.boothPreset.value] ? dom.boothPreset.value : '2strip-4r';
+            return {
+                presetKey,
+                dupMode: dom.boothDupMode.value || 'dup-2',
+                fitMode: dom.boothFitMode.value || 'cover',
+                zoom: dom.boothZoom.value || 'fit',
+                marginMm: Math.min(15, Math.max(0, parseFloat(dom.boothMarginMm.value) || 0)),
+                gapMm: Math.min(8, Math.max(0, parseFloat(dom.boothGapMm.value) || 0)),
+                autoRotate: Boolean(dom.boothAutoRotate.checked),
+                cutLines: Boolean(dom.boothCutLines.checked),
+                onlyUnprinted: Boolean(dom.boothOnlyUnprinted.checked)
+            };
+        }
+
+        async function saveBoothSettings() {
+            await localforage.setItem(BOOTH_SETTINGS_KEY, getBoothSettings());
+        }
+
+        function updateBoothPresetNote() {
+            const preset = BOOTH_PRESETS[dom.boothPreset.value] || BOOTH_PRESETS['2strip-4r'];
+            dom.boothPresetNote.textContent = preset.slotNote;
+        }
+
+        function computeBoothSlots(preset, marginMm, gapMm) {
+            const cols = preset.cols || 1;
+            const rows = preset.rows || 1;
+            const safeMargin = Math.min(15, Math.max(0, Number(marginMm) || 0));
+            const safeGap = Math.min(8, Math.max(0, Number(gapMm) || 0));
+            const availW = Math.max(10, preset.pageW - safeMargin * 2 - safeGap * (cols - 1));
+            const availH = Math.max(10, preset.pageH - safeMargin * 2 - safeGap * (rows - 1));
+
+            let slotW, slotH, startX, startY;
+            if (preset.fixedSlotW && preset.fixedSlotH) {
+                slotW = preset.fixedSlotW;
+                slotH = preset.fixedSlotH;
+                const totalW = slotW * cols;
+                const totalH = slotH * rows;
+                if (totalW > availW || totalH > availH) {
+                    const sc = Math.min(availW / totalW, availH / totalH);
+                    slotW = Number((slotW * sc).toFixed(2));
+                    slotH = Number((slotH * sc).toFixed(2));
+                }
+                const gridW = slotW * cols + safeGap * (cols - 1);
+                const gridH = slotH * rows + safeGap * (rows - 1);
+                startX = Number(Math.max(safeMargin, (preset.pageW - gridW) / 2).toFixed(2));
+                startY = Number(Math.max(safeMargin, (preset.pageH - gridH) / 2).toFixed(2));
+            } else {
+                slotW = Number((availW / cols).toFixed(2));
+                slotH = Number((availH / rows).toFixed(2));
+                startX = safeMargin;
+                startY = safeMargin;
+            }
+
+            const slots = [];
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    slots.push({
+                        xMm: Number((startX + c * (slotW + safeGap)).toFixed(2)),
+                        yMm: Number((startY + r * (slotH + safeGap)).toFixed(2)),
+                        wMm: slotW,
+                        hMm: slotH
+                    });
+                }
+            }
+            return slots;
+        }
+
+        function expandBoothQueueToPages(items, slotsPerPage, dupMode, onlyUnprinted) {
+            const active = (items || []).filter(it => !onlyUnprinted || !it.printed);
+            if (active.length === 0 || slotsPerPage <= 0) return [];
+
+            const pages = [];
+            if (dupMode === 'fill-sheet') {
+                active.forEach(item => {
+                    const copies = Math.max(1, parseInt(item.copies, 10) || 1);
+                    for (let c = 0; c < copies; c++) {
+                        pages.push(Array(slotsPerPage).fill(item));
+                    }
+                });
+                return pages;
+            }
+
+            const expanded = [];
+            const mult = dupMode === 'dup-2' ? 2 : 1;
+            active.forEach(item => {
+                const copies = Math.max(1, parseInt(item.copies, 10) || 1);
+                const total = copies * mult;
+                for (let k = 0; k < total; k++) expanded.push(item);
+            });
+
+            for (let i = 0; i < expanded.length; i += slotsPerPage) {
+                pages.push(expanded.slice(i, i + slotsPerPage));
+            }
+            return pages;
+        }
+
+        function resolveBoothEffectiveRotation(natW, natH, slotW, slotH, manualRot, autoRotate) {
+            let rot = ((manualRot || 0) % 360 + 360) % 360;
+            const ow = (rot === 90 || rot === 270) ? natH : natW;
+            const oh = (rot === 90 || rot === 270) ? natW : natH;
+            if (autoRotate && ow > 0 && oh > 0 && slotW > 0 && slotH > 0) {
+                const imgNearSquare = Math.abs(ow - oh) / Math.max(ow, oh) < 0.04;
+                const slotNearSquare = Math.abs(slotW - slotH) / Math.max(slotW, slotH) < 0.04;
+                if (!imgNearSquare && !slotNearSquare && ((ow > oh) !== (slotW > slotH))) {
+                    rot = (rot + 90) % 360;
+                }
+            }
+            return rot;
+        }
+
+        function registerBoothUrl(key, blob) {
+            const old = boothSourceUrlCache.get(key);
+            if (old) URL.revokeObjectURL(old);
+            const url = URL.createObjectURL(blob);
+            boothSourceUrlCache.set(key, url);
+            return url;
+        }
+
+        function clearBoothRotatedCacheFor(key) {
+            for (const rk of [...boothRotatedUrlCache.keys()]) {
+                if (rk.startsWith(`${key}_`)) {
+                    URL.revokeObjectURL(boothRotatedUrlCache.get(rk));
+                    boothRotatedUrlCache.delete(rk);
+                }
+            }
+        }
+
+        async function getBoothRotatedUrl(item, rot) {
+            const normRot = ((rot || 0) % 360 + 360) % 360;
+            const baseUrl = boothSourceUrlCache.get(item.key);
+            if (!baseUrl) return '';
+            if (normRot === 0) return baseUrl;
+
+            const cacheKey = `${item.key}_${normRot}`;
+            if (boothRotatedUrlCache.has(cacheKey)) {
+                return boothRotatedUrlCache.get(cacheKey);
+            }
+
+            const img = await loadImage(baseUrl);
+            const canvas = document.createElement('canvas');
+            const swap = normRot === 90 || normRot === 270;
+            canvas.width = swap ? img.naturalHeight : img.naturalWidth;
+            canvas.height = swap ? img.naturalWidth : img.naturalHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.rotate((normRot * Math.PI) / 180);
+            ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+            const blob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
+            const u = URL.createObjectURL(blob);
+            boothRotatedUrlCache.set(cacheKey, u);
+            return u;
+        }
+
+        async function loadBoothStateFromCache() {
+            boothSourceUrlCache.forEach(u => URL.revokeObjectURL(u));
+            boothSourceUrlCache.clear();
+            boothRotatedUrlCache.forEach(u => URL.revokeObjectURL(u));
+            boothRotatedUrlCache.clear();
+            boothItems = [];
+
+            const savedSettings = await localforage.getItem(BOOTH_SETTINGS_KEY);
+            if (savedSettings && typeof savedSettings === 'object') {
+                if (BOOTH_PRESETS[savedSettings.presetKey]) dom.boothPreset.value = savedSettings.presetKey;
+                if (savedSettings.dupMode) dom.boothDupMode.value = savedSettings.dupMode;
+                if (savedSettings.fitMode) dom.boothFitMode.value = savedSettings.fitMode;
+                if (savedSettings.zoom) dom.boothZoom.value = savedSettings.zoom;
+                if (savedSettings.marginMm !== undefined) dom.boothMarginMm.value = savedSettings.marginMm;
+                if (savedSettings.gapMm !== undefined) dom.boothGapMm.value = savedSettings.gapMm;
+                if (savedSettings.autoRotate !== undefined) dom.boothAutoRotate.checked = Boolean(savedSettings.autoRotate);
+                if (savedSettings.cutLines !== undefined) dom.boothCutLines.checked = Boolean(savedSettings.cutLines);
+                if (savedSettings.onlyUnprinted !== undefined) dom.boothOnlyUnprinted.checked = Boolean(savedSettings.onlyUnprinted);
+            }
+            updateBoothPresetNote();
+
+            const keys = sortKeysByTime((await localforage.keys()).filter(k => k.startsWith('booth_img_')));
+            for (const key of keys) {
+                const rec = await localforage.getItem(key);
+                if (!rec || !rec.blob) continue;
+                const url = registerBoothUrl(key, rec.blob);
+                boothItems.push({
+                    key,
+                    name: rec.name || 'foto.jpg',
+                    natW: Number(rec.natW) || 1000,
+                    natH: Number(rec.natH) || 1000,
+                    copies: Math.max(1, parseInt(rec.copies, 10) || 1),
+                    rotation: ((rec.rotation || 0) % 360 + 360) % 360,
+                    printed: Boolean(rec.printed),
+                    sourceUrl: rec.sourceUrl || '',
+                    blob: rec.blob,
+                    url
+                });
+            }
+
+            renderBoothQueueDOM();
+            if (activeModule === 'booth') renderBoothPages();
+            else {
+                const s = getBoothSettings();
+                const preset = BOOTH_PRESETS[s.presetKey];
+                const pages = expandBoothQueueToPages(boothItems, preset.cols * preset.rows, s.dupMode, s.onlyUnprinted);
+                dom.badgeBooth.textContent = boothItems.length;
+                dom.boothSheetCountBadge.textContent = pages.length === 0 ? '0 Hal' : `${pages.length} Hal`;
+            }
+        }
+
+        async function persistBoothItemMeta(item) {
+            await localforage.setItem(item.key, {
+                name: item.name,
+                natW: item.natW,
+                natH: item.natH,
+                copies: item.copies,
+                rotation: item.rotation,
+                printed: item.printed,
+                sourceUrl: item.sourceUrl || '',
+                blob: item.blob,
+                createdAt: Date.now()
+            });
+        }
+
+        async function addBoothBlobItem(blob, name = 'booth.jpg', sourceUrl = '') {
+            if (!blob || !(blob instanceof Blob)) return false;
+            const tempUrl = URL.createObjectURL(blob);
+            try {
+                const img = await loadImage(tempUrl);
+                const natW = img.naturalWidth || img.width;
+                const natH = img.naturalHeight || img.height;
+                if (!natW || !natH) return false;
+
+                const key = nextId('booth_img');
+                const rec = {
+                    name: String(name || 'booth.jpg').slice(0, 120),
+                    natW,
+                    natH,
+                    copies: 1,
+                    rotation: 0,
+                    printed: false,
+                    sourceUrl: sourceUrl || '',
+                    blob,
+                    createdAt: Date.now()
+                };
+                await localforage.setItem(key, rec);
+                const url = registerBoothUrl(key, blob);
+                boothItems.push({ ...rec, key, url });
+                return true;
+            } catch (err) {
+                console.warn('Gagal muat gambar booth:', name, err);
+                return false;
+            } finally {
+                URL.revokeObjectURL(tempUrl);
+            }
+        }
+
+        async function ingestBoothFiles(fileList) {
+            const files = Array.from(fileList || []);
+            if (files.length === 0) return;
+
+            const filterTxt = (dom.boothFilterText.value || '').trim().toLowerCase();
+            let added = 0;
+            let skippedFilter = 0;
+            let failed = 0;
+
+            setLoading(true, `Memproses ${files.length} file Photobooth...`);
+            try {
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const lowerName = (file.name || '').toLowerCase();
+
+                    if (lowerName.endsWith('.zip') || file.type === 'application/zip' || file.type === 'application/x-zip-compressed') {
+                        if (typeof JSZip === 'undefined') {
+                            setBoothStatus('Ekstrak ZIP memerlukan koneksi internet (JSZip belum termuat). Ekstrak ZIP di Windows Explorer lalu seret foto-fotonya.', 'warn');
+                            failed++;
+                            continue;
+                        }
+                        setLoading(true, `Mengekstrak arsip ZIP ${file.name}...`);
+                        const zip = await JSZip.loadAsync(file);
+                        const entries = Object.values(zip.files).filter(entry => {
+                            if (entry.dir) return false;
+                            const n = entry.name.toLowerCase();
+                            if (n.includes('__macosx/') || n.split('/').pop().startsWith('.')) return false;
+                            return /\.(jpe?g|png|webp)$/i.test(n);
+                        }).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
+                        for (let j = 0; j < entries.length; j++) {
+                            const baseName = entries[j].name.split('/').pop();
+                            if (filterTxt && !baseName.toLowerCase().includes(filterTxt)) {
+                                skippedFilter++;
+                                continue;
+                            }
+                            setLoading(true, `Ekstrak ZIP: ${j + 1}/${entries.length} (${baseName})`);
+                            const blob = await entries[j].async('blob');
+                            const mime = /\.png$/i.test(baseName) ? 'image/png' : (/\.webp$/i.test(baseName) ? 'image/webp' : 'image/jpeg');
+                            const typedBlob = blob.type ? blob : new Blob([blob], { type: mime });
+                            if (await addBoothBlobItem(typedBlob, baseName)) added++;
+                            else failed++;
+                        }
+                    } else if ((file.type && file.type.startsWith('image/')) || /\.(jpe?g|png|webp)$/i.test(lowerName)) {
+                        if (filterTxt && !lowerName.includes(filterTxt)) {
+                            skippedFilter++;
+                            continue;
+                        }
+                        setLoading(true, `Memuat foto ${i + 1}/${files.length}...`);
+                        if (await addBoothBlobItem(file, file.name)) added++;
+                        else failed++;
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+                setBoothStatus(`Gagal memproses file: ${err.message || 'format tidak didukung'}`, 'err');
+            } finally {
+                dom.boothFileInput.value = '';
+                setLoading(false);
+            }
+
+            renderBoothQueueDOM();
+            renderBoothPages();
+
+            if (added > 0) {
+                const extra = skippedFilter > 0 ? ` (${skippedFilter} dilewati oleh filter)` : '';
+                const errExtra = failed > 0 ? `, ${failed} gagal` : '';
+                setBoothStatus(`Berhasil memasukkan ${added} foto ke antrian Photobooth${extra}${errExtra}.`, 'ok');
+            } else if (skippedFilter > 0) {
+                setBoothStatus(`Tidak ada foto cocok dengan filter "${dom.boothFilterText.value}".`, 'warn');
+            }
+        }
+
+        function renderBoothQueueDOM() {
+            dom.boothQueueList.innerHTML = '';
+            dom.badgeBooth.textContent = boothItems.length;
+            const unprintedCount = boothItems.filter(it => !it.printed).length;
+            dom.boothQueueStats.textContent = `Antrian (${boothItems.length} Foto • ${unprintedCount} Baru)`;
+
+            if (boothItems.length === 0) {
+                dom.boothQueueEmpty.classList.remove('hidden');
+                return;
+            }
+            dom.boothQueueEmpty.classList.add('hidden');
+
+            boothItems.forEach((item) => {
+                const card = document.createElement('div');
+                card.className = 'flex items-center gap-2 p-1.5 rounded-lg border bg-zinc-900/90 ' + (item.printed ? 'border-zinc-800 opacity-75' : 'border-zinc-700');
+
+                const thumb = document.createElement('img');
+                thumb.src = item.url;
+                thumb.alt = item.name;
+                thumb.className = 'w-11 h-11 rounded object-cover shrink-0 bg-zinc-950 border border-zinc-800';
+
+                const info = document.createElement('div');
+                info.className = 'flex-1 min-w-0';
+
+                const titleRow = document.createElement('div');
+                titleRow.className = 'flex items-center gap-1.5';
+
+                const nameEl = document.createElement('span');
+                nameEl.className = 'text-[11px] font-semibold text-zinc-200 truncate flex-1';
+                nameEl.textContent = item.name;
+                nameEl.title = item.name;
+
+                const statusBtn = document.createElement('button');
+                statusBtn.type = 'button';
+                statusBtn.className = item.printed
+                    ? 'text-[9px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700 font-bold shrink-0 hover:text-zinc-200'
+                    : 'text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold shrink-0 hover:bg-emerald-500/30';
+                statusBtn.textContent = item.printed ? 'TERCETAK' : 'BARU';
+                statusBtn.title = 'Klik untuk ubah status cetak';
+                statusBtn.onclick = async () => {
+                    item.printed = !item.printed;
+                    await persistBoothItemMeta(item);
+                    renderBoothQueueDOM();
+                    renderBoothPages();
+                };
+
+                titleRow.appendChild(nameEl);
+                titleRow.appendChild(statusBtn);
+
+                const actionRow = document.createElement('div');
+                actionRow.className = 'flex items-center justify-between gap-1 mt-1';
+
+                const copyWrap = document.createElement('div');
+                copyWrap.className = 'flex items-center gap-1 bg-zinc-950 border border-zinc-800 rounded px-1 py-0.5';
+
+                const btnMinus = document.createElement('button');
+                btnMinus.type = 'button';
+                btnMinus.className = 'w-4 h-4 text-[10px] text-zinc-300 hover:text-white flex items-center justify-center';
+                btnMinus.textContent = '−';
+                btnMinus.onclick = async () => {
+                    if (item.copies <= 1) return;
+                    item.copies--;
+                    await persistBoothItemMeta(item);
+                    renderBoothQueueDOM();
+                    renderBoothPages();
+                };
+
+                const copyLabel = document.createElement('span');
+                copyLabel.className = 'text-[10px] font-mono text-zinc-200 min-w-[20px] text-center';
+                copyLabel.textContent = `${item.copies}×`;
+
+                const btnPlus = document.createElement('button');
+                btnPlus.type = 'button';
+                btnPlus.className = 'w-4 h-4 text-[10px] text-zinc-300 hover:text-white flex items-center justify-center';
+                btnPlus.textContent = '+';
+                btnPlus.onclick = async () => {
+                    if (item.copies >= 20) return;
+                    item.copies++;
+                    await persistBoothItemMeta(item);
+                    renderBoothQueueDOM();
+                    renderBoothPages();
+                };
+
+                copyWrap.appendChild(btnMinus);
+                copyWrap.appendChild(copyLabel);
+                copyWrap.appendChild(btnPlus);
+
+                const btnsRight = document.createElement('div');
+                btnsRight.className = 'flex items-center gap-1';
+
+                const btnRot = document.createElement('button');
+                btnRot.type = 'button';
+                btnRot.className = 'w-6 h-5 rounded bg-zinc-800 hover:bg-sky-600 text-zinc-300 hover:text-white text-[10px] flex items-center justify-center transition';
+                btnRot.title = 'Putar 90°';
+                btnRot.innerHTML = '<i class="fa-solid fa-rotate-right"></i>';
+                btnRot.onclick = async () => {
+                    item.rotation = (item.rotation + 90) % 360;
+                    await persistBoothItemMeta(item);
+                    renderBoothPages();
+                };
+
+                const btnEdit = document.createElement('button');
+                btnEdit.type = 'button';
+                btnEdit.className = 'w-6 h-5 rounded bg-zinc-800 hover:bg-amber-600 text-zinc-300 hover:text-white text-[10px] flex items-center justify-center transition';
+                btnEdit.title = 'Kirim ke tab Develop untuk edit warna';
+                btnEdit.innerHTML = '<i class="fa-solid fa-sliders"></i>';
+                btnEdit.onclick = async () => {
+                    cleanupExtraEditorUrls();
+                    const editorUrl = registerExtraUrl(item.blob);
+                    await loadToEditor(null, editorUrl);
+                    switchView('edit');
+                };
+
+                const btnDel = document.createElement('button');
+                btnDel.type = 'button';
+                btnDel.className = 'w-6 h-5 rounded bg-zinc-800 hover:bg-rose-600 text-zinc-300 hover:text-white text-[10px] flex items-center justify-center transition';
+                btnDel.title = 'Hapus dari antrian';
+                btnDel.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+                btnDel.onclick = async () => {
+                    await localforage.removeItem(item.key);
+                    const u = boothSourceUrlCache.get(item.key);
+                    if (u) URL.revokeObjectURL(u);
+                    boothSourceUrlCache.delete(item.key);
+                    clearBoothRotatedCacheFor(item.key);
+                    boothItems = boothItems.filter(x => x.key !== item.key);
+                    renderBoothQueueDOM();
+                    renderBoothPages();
+                };
+
+                btnsRight.appendChild(btnRot);
+                btnsRight.appendChild(btnEdit);
+                btnsRight.appendChild(btnDel);
+
+                actionRow.appendChild(copyWrap);
+                actionRow.appendChild(btnsRight);
+
+                info.appendChild(titleRow);
+                info.appendChild(actionRow);
+
+                card.appendChild(thumb);
+                card.appendChild(info);
+                dom.boothQueueList.appendChild(card);
+            });
+        }
+
+        function updateBoothPrintPageCss(pageW, pageH) {
+            if (activeModule !== 'booth') return;
+            const styleEl = document.getElementById('dynamic-print-style');
+            if (!styleEl) return;
+            const safeW = Number(pageW);
+            const safeH = Number(pageH);
+            if (!isFinite(safeW) || !isFinite(safeH) || safeW <= 0 || safeH <= 0) return;
+            styleEl.textContent = `
+                @media print {
+                    @page {
+                        margin: 0 !important;
+                        size: ${safeW}mm ${safeH}mm;
+                    }
+                    .booth-sheet {
+                        width: ${safeW}mm !important;
+                        height: ${Math.max(10, safeH - 0.2)}mm !important;
+                        max-height: ${Math.max(10, safeH - 0.2)}mm !important;
+                    }
+                }
+            `;
+        }
+
+        function applyBoothPreviewZoom() {
+            const s = getBoothSettings();
+            const preset = BOOTH_PRESETS[s.presetKey];
+            const paperPxW = preset.pageW * PX_PER_MM_96;
+            const paperPxH = preset.pageH * PX_PER_MM_96;
+            let scale = 1;
+            if (s.zoom === 'fit') {
+                const availW = Math.max(240, dom.boothPaperContainer.clientWidth - 48);
+                scale = Math.min(1, availW / paperPxW);
+            } else {
+                scale = parseFloat(s.zoom) || 1;
+            }
+            document.querySelectorAll('.booth-page-wrapper').forEach(wrap => {
+                const scaleBox = wrap.querySelector('.booth-page-scale-box');
+                if (!scaleBox) return;
+                scaleBox.style.transform = scale === 1 ? 'none' : `scale(${scale})`;
+                wrap.style.width = `${Math.ceil(paperPxW * scale)}px`;
+                scaleBox.style.width = `${paperPxW}px`;
+                scaleBox.style.height = `${paperPxH}px`;
+                wrap.style.height = 'auto';
+                const mx = scale === 1 ? 0 : Math.round((paperPxW * (scale - 1)) / 2);
+                scaleBox.style.marginLeft = `${mx}px`;
+                scaleBox.style.marginRight = `${mx}px`;
+                scaleBox.style.marginBottom = scale === 1 ? '0px' : `${Math.round(paperPxH * (scale - 1))}px`;
+            });
+        }
+
+        function renderBoothPages() {
+            const s = getBoothSettings();
+            const preset = BOOTH_PRESETS[s.presetKey];
+            const slots = computeBoothSlots(preset, s.marginMm, s.gapMm);
+            const pages = expandBoothQueueToPages(boothItems, slots.length, s.dupMode, s.onlyUnprinted);
+
+            updateBoothPrintPageCss(preset.pageW, preset.pageH);
+            dom.boothPrintArea.innerHTML = '';
+
+            if (pages.length === 0) {
+                dom.boothSheetCountBadge.textContent = '0 Hal';
+                const wrap = document.createElement('div');
+                wrap.className = 'booth-page-wrapper flex flex-col items-center';
+
+                const hdr = document.createElement('div');
+                hdr.className = 'w-full flex justify-between items-center mb-2 px-1 text-xs text-zinc-400 no-print';
+                const hLeft = document.createElement('span');
+                hLeft.className = 'font-bold text-zinc-300';
+                hLeft.textContent = `Pratinjau (${preset.label})`;
+                const hRight = document.createElement('span');
+                hRight.className = 'font-mono text-[11px]';
+                hRight.textContent = `${preset.pageW} × ${preset.pageH} mm`;
+                hdr.appendChild(hLeft);
+                hdr.appendChild(hRight);
+
+                const scaleBox = document.createElement('div');
+                scaleBox.className = 'booth-page-scale-box';
+
+                const sheet = document.createElement('div');
+                sheet.className = 'booth-sheet mx-auto';
+                sheet.style.width = `${preset.pageW}mm`;
+                sheet.style.height = `${preset.pageH}mm`;
+
+                slots.forEach((slot, idx) => {
+                    const emptySlot = document.createElement('div');
+                    emptySlot.className = 'booth-slot-empty';
+                    emptySlot.style.left = `${slot.xMm}mm`;
+                    emptySlot.style.top = `${slot.yMm}mm`;
+                    emptySlot.style.width = `${slot.wMm}mm`;
+                    emptySlot.style.height = `${slot.hMm}mm`;
+                    emptySlot.textContent = `SLOT ${idx + 1}`;
+                    sheet.appendChild(emptySlot);
+                });
+
+                scaleBox.appendChild(sheet);
+                wrap.appendChild(hdr);
+                wrap.appendChild(scaleBox);
+                dom.boothPrintArea.appendChild(wrap);
+                applyBoothPreviewZoom();
+                return;
+            }
+
+            dom.boothSheetCountBadge.textContent = `${pages.length} Lembar`;
+
+            pages.forEach((pageItems, pageIdx) => {
+                const wrap = document.createElement('div');
+                wrap.className = 'booth-page-wrapper flex flex-col items-center';
+
+                const hdr = document.createElement('div');
+                hdr.className = 'w-full flex justify-between items-center mb-2 px-1 text-xs text-zinc-400 no-print';
+                const hLeft = document.createElement('span');
+                hLeft.className = 'font-bold text-zinc-200 bg-zinc-800/90 border border-zinc-700 px-2.5 py-0.5 rounded-full whitespace-nowrap';
+                hLeft.textContent = `Lembar ${pageIdx + 1}/${pages.length}`;
+                const hRight = document.createElement('span');
+                hRight.className = 'text-[11px] text-zinc-400 font-mono whitespace-nowrap';
+                hRight.textContent = `${pageItems.length}/${slots.length} slot • ${preset.pageW}×${preset.pageH} mm`;
+                hdr.appendChild(hLeft);
+                hdr.appendChild(hRight);
+
+                const scaleBox = document.createElement('div');
+                scaleBox.className = 'booth-page-scale-box';
+
+                const sheet = document.createElement('div');
+                sheet.className = 'booth-sheet mx-auto';
+                sheet.style.width = `${preset.pageW}mm`;
+                sheet.style.height = `${preset.pageH}mm`;
+
+                slots.forEach((slot, sIdx) => {
+                    const item = pageItems[sIdx];
+                    if (!item) {
+                        const emptySlot = document.createElement('div');
+                        emptySlot.className = 'booth-slot-empty no-print';
+                        emptySlot.style.left = `${slot.xMm}mm`;
+                        emptySlot.style.top = `${slot.yMm}mm`;
+                        emptySlot.style.width = `${slot.wMm}mm`;
+                        emptySlot.style.height = `${slot.hMm}mm`;
+                        emptySlot.textContent = 'KOSONG';
+                        sheet.appendChild(emptySlot);
+                        return;
+                    }
+
+                    const slotEl = document.createElement('div');
+                    slotEl.className = 'booth-slot' + (s.cutLines ? ' has-cut-guide' : '');
+                    slotEl.style.left = `${slot.xMm}mm`;
+                    slotEl.style.top = `${slot.yMm}mm`;
+                    slotEl.style.width = `${slot.wMm}mm`;
+                    slotEl.style.height = `${slot.hMm}mm`;
+
+                    const imgEl = document.createElement('img');
+                    imgEl.alt = item.name;
+                    imgEl.className = 'w-full h-full block m-0 p-0';
+                    imgEl.style.objectFit = s.fitMode;
+
+                    const effRot = resolveBoothEffectiveRotation(item.natW, item.natH, slot.wMm, slot.hMm, item.rotation, s.autoRotate);
+                    if (effRot === 0) {
+                        imgEl.src = item.url;
+                    } else {
+                        const cacheKey = `${item.key}_${effRot}`;
+                        imgEl.src = boothRotatedUrlCache.get(cacheKey) || item.url;
+                        getBoothRotatedUrl(item, effRot).then(u => {
+                            if (u && imgEl.src !== u) imgEl.src = u;
+                        }).catch(() => {});
+                    }
+
+                    slotEl.appendChild(imgEl);
+                    sheet.appendChild(slotEl);
+                });
+
+                scaleBox.appendChild(sheet);
+                wrap.appendChild(hdr);
+                wrap.appendChild(scaleBox);
+                dom.boothPrintArea.appendChild(wrap);
+            });
+
+            applyBoothPreviewZoom();
+        }
+
+        async function exportBoothSheets300Dpi() {
+            const s = getBoothSettings();
+            const preset = BOOTH_PRESETS[s.presetKey];
+            const slots = computeBoothSlots(preset, s.marginMm, s.gapMm);
+            const pages = expandBoothQueueToPages(boothItems, slots.length, s.dupMode, s.onlyUnprinted);
+            if (pages.length === 0) return alert('Tidak ada foto di antrian Photobooth yang siap diunduh.');
+
+            const rawPxPerMm = 300 / 25.4;
+            const maxSidePx = Math.max(preset.pageW, preset.pageH) * rawPxPerMm;
+            const pxPerMm = maxSidePx > 5000 ? (5000 / Math.max(preset.pageW, preset.pageH)) : rawPxPerMm;
+            const canvasW = Math.round(preset.pageW * pxPerMm);
+            const canvasH = Math.round(preset.pageH * pxPerMm);
+
+            setLoading(true, `Merender ${pages.length} lembar Photobooth (300 DPI)...`);
+            try {
+                for (let p = 0; p < pages.length; p++) {
+                    setLoading(true, `Merender Lembar ${p + 1} dari ${pages.length}...`);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = canvasW;
+                    canvas.height = canvasH;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, canvasW, canvasH);
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+
+                    const pageItems = pages[p];
+                    for (let i = 0; i < pageItems.length; i++) {
+                        const item = pageItems[i];
+                        const slot = slots[i];
+                        if (!item || !slot) continue;
+
+                        const img = await loadImage(item.url);
+                        const natW = img.naturalWidth || item.natW;
+                        const natH = img.naturalHeight || item.natH;
+                        const rot = resolveBoothEffectiveRotation(natW, natH, slot.wMm, slot.hMm, item.rotation, s.autoRotate);
+                        const ow = (rot === 90 || rot === 270) ? natH : natW;
+                        const oh = (rot === 90 || rot === 270) ? natW : natH;
+
+                        const dx = slot.xMm * pxPerMm;
+                        const dy = slot.yMm * pxPerMm;
+                        const dw = slot.wMm * pxPerMm;
+                        const dh = slot.hMm * pxPerMm;
+
+                        const imgAspect = ow / oh;
+                        const slotAspect = dw / dh;
+                        let drawW, drawH;
+                        if (s.fitMode === 'contain') {
+                            if (imgAspect > slotAspect) { drawW = dw; drawH = dw / imgAspect; }
+                            else { drawH = dh; drawW = dh * imgAspect; }
+                        } else {
+                            if (imgAspect > slotAspect) { drawH = dh; drawW = dh * imgAspect; }
+                            else { drawW = dw; drawH = dw / imgAspect; }
+                        }
+
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.rect(dx, dy, dw, dh);
+                        ctx.clip();
+                        ctx.translate(dx + dw / 2, dy + dh / 2);
+                        ctx.rotate((rot * Math.PI) / 180);
+                        if (rot === 90 || rot === 270) {
+                            ctx.drawImage(img, -drawH / 2, -drawW / 2, drawH, drawW);
+                        } else {
+                            ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+                        }
+                        ctx.restore();
+
+                        if (s.cutLines) {
+                            ctx.save();
+                            ctx.strokeStyle = 'rgba(113,113,122,0.7)';
+                            ctx.lineWidth = Math.max(1, pxPerMm * 0.22);
+                            ctx.setLineDash([pxPerMm * 2, pxPerMm * 1.5]);
+                            ctx.strokeRect(dx, dy, dw, dh);
+                            ctx.restore();
+                        }
+                    }
+
+                    const blob = await canvasToBlob(canvas, 'image/jpeg', 1.0);
+                    triggerDownload(blob, `Photobooth_${s.presetKey}_Hal_${p + 1}_${Date.now()}.jpg`);
+                    await new Promise(r => setTimeout(r, 200));
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Gagal mengekspor lembar Photobooth.');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function extractUrlsFromJsonPayload(payload) {
+            const found = [];
+            const candidates = Array.isArray(payload)
+                ? payload
+                : (payload?.photos || payload?.media || payload?.items || payload?.images || payload?.urls || payload?.data || []);
+            if (!Array.isArray(candidates)) return found;
+            for (const entry of candidates) {
+                if (typeof entry === 'string') {
+                    found.push({ url: entry, name: entry.split('/').pop().split('?')[0] || 'booth.jpg' });
+                } else if (entry && typeof entry === 'object') {
+                    const u = entry.downloadUrl || entry.download_url || entry.imageUrl || entry.image_url || entry.url || entry.src;
+                    if (typeof u === 'string' && u) {
+                        const n = entry.name || entry.filename || entry.fileName || u.split('/').pop().split('?')[0] || 'booth.jpg';
+                        found.push({ url: u, name: n });
+                    }
+                }
+            }
+            return found;
+        }
+
+        async function fetchBoothFromUrlInput(silentPoll = false) {
+            const raw = (dom.boothUrlInput.value || '').trim();
+            hideBoothGalleryLink();
+            if (!raw) {
+                if (!silentPoll) setBoothStatus('Tempel URL gambar langsung atau URL endpoint JSON proxy Booth.Events terlebih dahulu.', 'warn');
+                return;
+            }
+
+            const lines = raw.split(/[\r\n]+/).map(x => x.trim()).filter(Boolean);
+            const validUrls = [];
+            for (const line of lines) {
+                try {
+                    const u = new URL(line);
+                    if (u.protocol === 'http:' || u.protocol === 'https:') validUrls.push(u.href);
+                } catch (_) {}
+            }
+            if (validUrls.length === 0) {
+                if (!silentPoll) setBoothStatus('Format URL tidak valid. Gunakan link diawali https:// atau http://.', 'err');
+                return;
+            }
+
+            const filterTxt = (dom.boothFilterText.value || '').trim().toLowerCase();
+            const existingUrls = new Set(boothItems.map(it => it.sourceUrl).filter(Boolean));
+            let imageTargets = [];
+            let corsBlockedGallery = null;
+
+            if (!silentPoll) setLoading(true, 'Menghubungkan ke URL...');
+            try {
+                if (validUrls.length === 1 && !/\.(jpe?g|png|webp)(\?.*)?$/i.test(validUrls[0])) {
+                    const targetUrl = validUrls[0];
+                    const isBoothPage = /shared\.gallery|booth\.events/i.test(targetUrl);
+                    try {
+                        const resp = await fetch(targetUrl, { mode: 'cors' });
+                        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                        const ctype = (resp.headers.get('content-type') || '').toLowerCase();
+                        if (ctype.startsWith('image/')) {
+                            const blob = await resp.blob();
+                            if (!existingUrls.has(targetUrl)) {
+                                if (await addBoothBlobItem(blob, targetUrl.split('/').pop().split('?')[0] || 'booth.jpg', targetUrl)) {
+                                    renderBoothQueueDOM();
+                                    renderBoothPages();
+                                    setBoothStatus('1 foto berhasil diunduh dari URL langsung.', 'ok');
+                                }
+                            } else if (!silentPoll) {
+                                setBoothStatus('Foto dari URL tersebut sudah ada di antrian.', 'info');
+                            }
+                            return;
+                        } else if (ctype.includes('json')) {
+                            const json = await resp.json();
+                            imageTargets = extractUrlsFromJsonPayload(json);
+                        } else if (ctype.includes('html')) {
+                            const text = await resp.text();
+                            const doc = new DOMParser().parseFromString(text, 'text/html');
+                            doc.querySelectorAll('img[src]').forEach(img => {
+                                try {
+                                    const abs = new URL(img.getAttribute('src'), targetUrl).href;
+                                    if (/\.(jpe?g|png|webp)(\?.*)?$/i.test(abs)) {
+                                        imageTargets.push({ url: abs, name: abs.split('/').pop().split('?')[0] });
+                                    }
+                                } catch (_) {}
+                            });
+                            if (imageTargets.length === 0 && isBoothPage) corsBlockedGallery = targetUrl;
+                        }
+                    } catch (err) {
+                        if (isBoothPage) corsBlockedGallery = targetUrl;
+                        else throw err;
+                    }
+                } else {
+                    imageTargets = validUrls.map(u => ({
+                        url: u,
+                        name: u.split('/').pop().split('?')[0] || 'booth.jpg'
+                    }));
+                }
+
+                if (corsBlockedGallery) {
+                    showBoothGalleryLink(corsBlockedGallery);
+                    setBoothStatus('Browser memblokir pembacaan langsung halaman galeri Booth.Events (CORS). Klik "Buka" lalu unduh ZIP galeri / seret ke kotak upload, atau tekan Copy Image → Ctrl+V. Untuk otomatis live, gunakan Proxy API / Google Drive Sync (klik "Panduan CORS & API").', 'warn');
+                    return;
+                }
+
+                let added = 0;
+                let failed = 0;
+                let dupSkipped = 0;
+                for (let i = 0; i < imageTargets.length; i++) {
+                    const t = imageTargets[i];
+                    if (existingUrls.has(t.url)) { dupSkipped++; continue; }
+                    if (filterTxt && !(t.name || '').toLowerCase().includes(filterTxt) && !t.url.toLowerCase().includes(filterTxt)) continue;
+                    if (!silentPoll) setLoading(true, `Mengunduh foto ${i + 1}/${imageTargets.length}...`);
+                    try {
+                        const r = await fetch(t.url, { mode: 'cors' });
+                        if (!r.ok) { failed++; continue; }
+                        const b = await r.blob();
+                        if (!b.type.startsWith('image/')) { failed++; continue; }
+                        if (await addBoothBlobItem(b, t.name, t.url)) {
+                            existingUrls.add(t.url);
+                            added++;
+                        } else failed++;
+                    } catch (_) {
+                        failed++;
+                    }
+                }
+
+                if (added > 0) {
+                    renderBoothQueueDOM();
+                    renderBoothPages();
+                }
+                if (!silentPoll || added > 0) {
+                    if (added > 0) setBoothStatus(`Berhasil memuat ${added} foto baru${dupSkipped ? `, ${dupSkipped} sudah ada` : ''}${failed ? `, ${failed} gagal (cek CORS/link kedaluwarsa)` : ''}.`, 'ok');
+                    else if (failed > 0) setBoothStatus(`${failed} URL gagal diambil (kemungkinan diblokir CORS atau link sudah kedaluwarsa).`, 'err');
+                    else if (dupSkipped > 0) setBoothStatus(`Semua ${dupSkipped} foto sudah ada di antrian.`, 'info');
+                    else setBoothStatus('Tidak ditemukan URL gambar yang sesuai filter.', 'warn');
+                }
+            } catch (err) {
+                if (!silentPoll) setBoothStatus(`Gagal mengakses URL: ${err.message || 'CORS / jaringan terblokir'}`, 'err');
+            } finally {
+                if (!silentPoll) setLoading(false);
+            }
+        }
+
+        function syncBoothPollTimer() {
+            if (boothPollTimer) {
+                clearInterval(boothPollTimer);
+                boothPollTimer = null;
+            }
+            if (dom.boothAutoPoll.checked) {
+                lastBoothPollUrl = (dom.boothUrlInput.value || '').trim();
+                boothPollTimer = setInterval(() => {
+                    if ((dom.boothUrlInput.value || '').trim() === lastBoothPollUrl && lastBoothPollUrl) {
+                        fetchBoothFromUrlInput(true);
+                    }
+                }, 15000);
+            }
+        }
+
+        // --- EVENT LISTENERS PHOTOBOOTH ---
+        dom.boothFileInput.addEventListener('change', (e) => ingestBoothFiles(e.target.files));
+
+        ['dragenter', 'dragover'].forEach(evName => {
+            dom.boothDropzone.addEventListener(evName, (e) => {
+                e.preventDefault();
+                dom.boothDropzone.classList.add('border-emerald-400', 'bg-emerald-500/10');
+            });
+        });
+        ['dragleave', 'drop'].forEach(evName => {
+            dom.boothDropzone.addEventListener(evName, (e) => {
+                e.preventDefault();
+                dom.boothDropzone.classList.remove('border-emerald-400', 'bg-emerald-500/10');
+            });
+        });
+        dom.boothDropzone.addEventListener('drop', (e) => {
+            if (e.dataTransfer?.files?.length) ingestBoothFiles(e.dataTransfer.files);
+        });
+
+        // Paste gambar langsung dari clipboard (Ctrl+V) saat tab Photobooth aktif
+        document.addEventListener('paste', async (e) => {
+            if (activeModule !== 'booth') return;
+            if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')) {
+                const items = Array.from(e.clipboardData?.items || []);
+                if (!items.some(it => it.type.startsWith('image/'))) return;
+            }
+            const imgFiles = Array.from(e.clipboardData?.items || [])
+                .filter(it => it.type.startsWith('image/'))
+                .map(it => it.getAsFile())
+                .filter(Boolean);
+            if (imgFiles.length > 0) {
+                e.preventDefault();
+                await ingestBoothFiles(imgFiles);
+            }
+        });
+
+        dom.btnBoothPullFilmstrip.addEventListener('click', async () => {
+            const keys = sortKeysByTime((await localforage.keys()).filter(k => k.startsWith('img_')));
+            if (keys.length === 0) return setBoothStatus('Filmstrip Develop masih kosong.', 'warn');
+            setLoading(true, `Menyalin ${keys.length} foto dari Filmstrip...`);
+            let added = 0;
+            try {
+                for (let i = 0; i < keys.length; i++) {
+                    const data = await localforage.getItem(keys[i]);
+                    const src = data?.lastCropUrl || data?.full;
+                    if (!src) continue;
+                    const blob = src instanceof Blob ? src : await (await fetch(src)).blob();
+                    if (await addBoothBlobItem(blob, `filmstrip_${i + 1}.jpg`)) added++;
+                }
+            } finally {
+                setLoading(false);
+            }
+            renderBoothQueueDOM();
+            renderBoothPages();
+            setBoothStatus(`${added} foto disalin dari Filmstrip Develop ke antrian Photobooth.`, 'ok');
+        });
+
+        dom.btnBoothFetchUrl.addEventListener('click', () => {
+            syncBoothPollTimer();
+            fetchBoothFromUrlInput(false);
+        });
+        dom.boothAutoPoll.addEventListener('change', syncBoothPollTimer);
+
+        dom.boothPreset.addEventListener('change', async () => {
+            const preset = BOOTH_PRESETS[dom.boothPreset.value] || BOOTH_PRESETS['2strip-4r'];
+            dom.boothMarginMm.value = preset.defaultMargin;
+            dom.boothGapMm.value = preset.defaultGap;
+            dom.boothDupMode.value = preset.defaultDup;
+            updateBoothPresetNote();
+            await saveBoothSettings();
+            renderBoothPages();
+        });
+
+        [dom.boothDupMode, dom.boothFitMode, dom.boothZoom, dom.boothMarginMm, dom.boothGapMm, dom.boothAutoRotate, dom.boothCutLines, dom.boothOnlyUnprinted].forEach(el => {
+            el.addEventListener('change', async () => {
+                await saveBoothSettings();
+                if (el === dom.boothZoom) applyBoothPreviewZoom();
+                else renderBoothPages();
+            });
+        });
+
+        dom.btnBoothResetPrinted.addEventListener('click', async () => {
+            if (boothItems.length === 0) return;
+            for (const item of boothItems) {
+                item.printed = false;
+                await persistBoothItemMeta(item);
+            }
+            renderBoothQueueDOM();
+            renderBoothPages();
+            setBoothStatus('Semua foto direset menjadi status BARU.', 'info');
+        });
+
+        dom.btnBoothClearAll.addEventListener('click', async () => {
+            if (boothItems.length === 0) return;
+            if (!confirm('Hapus semua foto dari antrian Photobooth?')) return;
+            for (const item of boothItems) {
+                await localforage.removeItem(item.key);
+            }
+            boothSourceUrlCache.forEach(u => URL.revokeObjectURL(u));
+            boothSourceUrlCache.clear();
+            boothRotatedUrlCache.forEach(u => URL.revokeObjectURL(u));
+            boothRotatedUrlCache.clear();
+            boothItems = [];
+            renderBoothQueueDOM();
+            renderBoothPages();
+            setBoothStatus('Antrian Photobooth dikosongkan.', 'info');
+        });
+
+        dom.btnBoothDownloadJpg.addEventListener('click', exportBoothSheets300Dpi);
+
+        dom.btnBoothPrint.addEventListener('click', async () => {
+            const s = getBoothSettings();
+            const preset = BOOTH_PRESETS[s.presetKey];
+            const slots = computeBoothSlots(preset, s.marginMm, s.gapMm);
+            const pages = expandBoothQueueToPages(boothItems, slots.length, s.dupMode, s.onlyUnprinted);
+            if (pages.length === 0) return alert('Tidak ada foto di antrian Photobooth yang siap dicetak.');
+
+            document.body.classList.add('print-mode-booth');
+            updateBoothPrintPageCss(preset.pageW, preset.pageH);
+
+            const printedKeys = new Set();
+            pages.flat().forEach(it => { if (it) printedKeys.add(it.key); });
+
+            const isElectron = typeof window !== 'undefined' &&
+                window.process && window.process.versions && window.process.versions.electron &&
+                typeof require === 'function';
+            if (isElectron) {
+                try {
+                    require('electron').ipcRenderer.send('print-native');
+                } catch (e) {
+                    console.warn('Fallback ke window.print():', e);
+                    window.print();
+                }
+            } else {
+                window.print();
+            }
+
+            for (const item of boothItems) {
+                if (printedKeys.has(item.key) && !item.printed) {
+                    item.printed = true;
+                    await persistBoothItemMeta(item);
+                }
+            }
+            renderBoothQueueDOM();
+            renderBoothPages();
+        });
+
+        function toggleBoothFullscreen() {
+            const isFS = dom.boothPaperContainer.classList.toggle('fixed');
+            dom.boothPaperContainer.classList.toggle('inset-0');
+            dom.boothPaperContainer.classList.toggle('z-[60]');
+            dom.boothPaperContainer.classList.toggle('bg-black/95');
+
+            if (isFS) {
+                dom.btnBoothCloseFs.classList.remove('hidden');
+                dom.btnBoothCloseFs.classList.add('flex');
+                dom.boothPrintArea.classList.remove('pt-2');
+                dom.boothPrintArea.classList.add('pt-16');
+            } else {
+                dom.btnBoothCloseFs.classList.add('hidden');
+                dom.btnBoothCloseFs.classList.remove('flex');
+                dom.boothPrintArea.classList.add('pt-2');
+                dom.boothPrintArea.classList.remove('pt-16');
+            }
+            applyBoothPreviewZoom();
+        }
+        dom.btnBoothFullscreen.addEventListener('click', toggleBoothFullscreen);
+        dom.btnBoothCloseFs.addEventListener('click', toggleBoothFullscreen);
+
+        // Modal Panduan Proxy / CORS
+        function openBoothProxyModal() {
+            dom.boothProxyModal.classList.remove('hidden');
+            dom.boothProxyModal.classList.add('flex');
+        }
+        function closeBoothProxyModal() {
+            dom.boothProxyModal.classList.add('hidden');
+            dom.boothProxyModal.classList.remove('flex');
+        }
+        dom.btnBoothProxyHelp.addEventListener('click', openBoothProxyModal);
+        dom.btnCloseProxyModal.addEventListener('click', closeBoothProxyModal);
+        dom.boothProxyModal.addEventListener('click', (e) => {
+            if (e.target === dom.boothProxyModal) closeBoothProxyModal();
+        });
+        dom.btnCopyProxySnippet.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(dom.boothProxySnippet.textContent);
+                dom.btnCopyProxySnippet.textContent = 'Tersalin!';
+                setTimeout(() => { dom.btnCopyProxySnippet.textContent = 'Salin Contoh Worker'; }, 1500);
+            } catch (_) {
+                alert('Gagal menyalin otomatis. Blok teks kode lalu tekan Ctrl+C.');
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (activeModule === 'booth') applyBoothPreviewZoom();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (!dom.boothProxyModal.classList.contains('hidden')) closeBoothProxyModal();
+                if (dom.boothPaperContainer.classList.contains('fixed')) toggleBoothFullscreen();
+            }
+        });
     </script>
 </body>
 </html>
