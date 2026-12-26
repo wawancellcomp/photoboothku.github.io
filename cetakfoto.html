@@ -109,7 +109,9 @@
 
         /* Ukuran Kertas Standar (Dikunci Sesuai Fisik Asli) */
         .paper-a4 { width: 210mm; height: 297mm; max-height: 297mm; }
+        .paper-f4 { width: 215mm; height: 330mm; max-height: 330mm; }
         .paper-4r { width: 102mm; height: 152mm; max-height: 152mm; }
+        .paper-strip { width: 51mm; height: 152mm; max-height: 152mm; }
         
         /* Styling Cropper Lightroom Style */
         .cropper-modal { background-color: #09090b; opacity: 0.75; transition: opacity 0.2s ease; }
@@ -217,6 +219,10 @@
                 height: auto !important;
                 margin: 0 !important;
             }
+            .print-page, .booth-sheet, .booth-slot {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
             .print-page, .booth-sheet {
                 box-shadow: none !important;
                 margin: 0 !important;
@@ -263,6 +269,43 @@
             font-weight: 700;
             letter-spacing: 0.04em;
         }
+        /* Generator Ganci 23x52 mm */
+        details#ganci-composer-details > summary { list-style: none; }
+        details#ganci-composer-details > summary::-webkit-details-marker { display: none; }
+        details#ganci-composer-details[open] .ganci-chevron { transform: rotate(180deg); }
+        .ganci-preview-shell {
+            width: 92px;
+            height: 208px;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+            border: 1px solid rgba(113,113,122,0.5);
+        }
+        .ganci-slot-btn {
+            position: absolute;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: outline-color 0.15s ease, opacity 0.15s ease;
+            border: 1px dashed rgba(100,116,139,0.55);
+            background: rgba(241,245,249,0.92);
+            color: #475569;
+        }
+        .ganci-slot-btn:hover { outline: 2px solid #f59e0b; outline-offset: -2px; }
+        .ganci-slot-btn.has-img { border-style: solid; border-color: transparent; background: transparent; }
+        .ganci-swatch {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 1px solid #52525b;
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+        .ganci-swatch:hover { transform: scale(1.12); }
     </style>
 </head>
 <body class="bg-[#121214] text-zinc-200 font-sans h-screen flex flex-col overflow-hidden select-none">
@@ -460,7 +503,8 @@
                                 <option value="30x40">Pasfoto 3×4 cm</option>
                                 <option value="40x60">Pasfoto 4×6 cm</option>
                                 <option value="60x90">2R (6×9 cm)</option>
-                                <option value="51x152" selected>Photo Strip (5.1×15.2 cm)</option>
+                                <option value="51x152" selected>Photo Strip ½ 4R (5.1×15.2 cm)</option>
+                                <option value="23x52">Ganci / Keychain (2.3×5.2 cm)</option>
                                 <option value="89x127">3R (8.9×12.7 cm)</option>
                                 <option value="102x152">4R (10.2×15.2 cm)</option>
                                 <option value="custom">Ukuran Custom (mm)...</option>
@@ -723,7 +767,9 @@
                         <label for="paper-size" class="block text-[10px] font-bold text-zinc-400 uppercase mb-1">Ukuran Kertas Master</label>
                         <select id="paper-size" class="w-full border border-zinc-700 rounded p-2 bg-zinc-900 text-zinc-200 outline-none focus:border-sky-500 text-xs font-medium">
                             <option value="paper-a4">Kertas A4 (210 × 297 mm)</option>
+                            <option value="paper-f4">Kertas F4 (215 × 330 mm)</option>
                             <option value="paper-4r">Kertas 4R (102 × 152 mm)</option>
+                            <option value="paper-strip">Kertas Strip ½ 4R (51 × 152 mm)</option>
                             <option value="paper-custom">Ukuran Custom...</option>
                         </select>
                     </div>
@@ -802,7 +848,7 @@
                 <div class="p-3.5 border-b border-zinc-800 bg-zinc-900/50 flex justify-between items-center gap-2 shrink-0">
                     <div>
                         <h2 class="font-bold text-sm text-zinc-100 uppercase tracking-wider"><i class="fa-solid fa-camera-retro text-emerald-400 mr-1.5"></i> Photobooth Print</h2>
-                        <p class="text-[11px] text-zinc-400 mt-0.5">Cetak cepat strip 2×6", 4R, A4 &amp; F4</p>
+                        <p class="text-[11px] text-zinc-400 mt-0.5">Strip ½ 4R, 4R, A4, F4 &amp; Ganci 23×52 mm</p>
                     </div>
                     <span id="booth-sheet-count-badge" class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold px-2 py-1 rounded whitespace-nowrap">0 Hal</span>
                 </div>
@@ -854,22 +900,31 @@
                         <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block"><i class="fa-solid fa-table-cells-large text-emerald-400 mr-1"></i> Preset Tata Letak Cetak</span>
                         <div>
                             <select id="booth-preset" class="w-full border border-zinc-700 rounded p-2 bg-zinc-900 text-zinc-100 outline-none focus:border-emerald-500 text-xs font-medium">
-                                <option value="2strip-4r" selected>2 Strip (2×6") / Kertas 4R (102×152 mm)</option>
-                                <option value="1full-4r">1 Foto Full 4R (102×152 mm)</option>
-                                <option value="4strip-a4">4 Strip (51×152 mm) / A4 (210×297 mm)</option>
-                                <option value="8strip-f4">8 Strip (51×152 mm) / F4 (215×330 mm)</option>
-                                <option value="8strip-a4-fit">8 Strip Fit (~49×143 mm) / A4</option>
-                                <option value="4foto-a4">4 Foto 3R (89×127 mm) / A4</option>
-                                <option value="2foto-a4-4r">2 Foto 4R (102×152 mm) / A4</option>
-                                <option value="4foto-a4-fit">4 Foto Fit (~99×142.5 mm) / A4</option>
+                                <optgroup label="Strip (½ 4R · 51×152 mm) &amp; Foto Standar">
+                                    <option value="2strip-4r" selected>2 Strip (½ 4R · 51×152 mm) / 4R (102×152 mm)</option>
+                                    <option value="1strip-half4r">1 Strip Satuan (½ 4R · 51×152 mm)</option>
+                                    <option value="4strip-a4">4 Strip (51×152 mm) / A4 (210×297 mm)</option>
+                                    <option value="8strip-f4">8 Strip (51×152 mm) / F4 (215×330 mm)</option>
+                                    <option value="8strip-a4-fit">8 Strip Fit (~49×143 mm) / A4</option>
+                                    <option value="1full-4r">1 Foto Full 4R (102×152 mm)</option>
+                                    <option value="4foto-a4">4 Foto 3R (89×127 mm) / A4</option>
+                                    <option value="2foto-a4-4r">2 Foto 4R (102×152 mm) / A4</option>
+                                    <option value="4foto-a4-fit">4 Foto Fit (~99×142.5 mm) / A4</option>
+                                </optgroup>
+                                <optgroup label="Ganci / Keychain (23×52 mm)">
+                                    <option value="ganci-40-a4">40 Ganci (23×52 mm) / A4 (210×297 mm)</option>
+                                    <option value="ganci-48-f4">48 Ganci (23×52 mm) / F4 (215×330 mm)</option>
+                                    <option value="ganci-8-4r">8 Ganci (23×52 mm) / 4R (102×152 mm)</option>
+                                    <option value="ganci-1-unit">1 Ganci Satuan (23×52 mm)</option>
+                                </optgroup>
                             </select>
                             <p id="booth-preset-note" class="text-[10px] text-emerald-400/90 mt-1 font-mono">Slot: 51 × 152 mm (Presisi 100%)</p>
                         </div>
 
                         <div>
-                            <label for="booth-dup-mode" class="block text-[10px] text-zinc-400 mb-1">Mode Isi Slot / Duplikat Strip</label>
+                            <label for="booth-dup-mode" class="block text-[10px] text-zinc-400 mb-1">Mode Isi Slot / Duplikat</label>
                             <select id="booth-dup-mode" class="w-full border border-zinc-700 rounded p-1.5 bg-zinc-900 text-zinc-200 outline-none focus:border-emerald-500 text-[11px]">
-                                <option value="dup-2" selected>Duplikat Otomatis ×2 (1 Foto = 2 Strip)</option>
+                                <option value="dup-2" selected>Duplikat Otomatis ×2 (2 Strip / Ganci 2 Sisi)</option>
                                 <option value="seq">Berurutan (1 Foto = 1 Slot)</option>
                                 <option value="fill-sheet">Penuhi 1 Lembar per Foto</option>
                             </select>
@@ -917,6 +972,103 @@
                             </label>
                         </div>
                     </div>
+
+                    <!-- 3B. Generator Preset Foto Ganci 23×52 mm (1 / 2 / 3 Foto) -->
+                    <details id="ganci-composer-details" class="group">
+                        <summary class="p-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-zinc-900/60 transition select-none">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-key text-amber-400"></i> Preset Foto Ganci (1 / 2 / 3)
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[9px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded">23×52 mm</span>
+                                <i class="fa-solid fa-chevron-down text-[10px] text-zinc-400 transition-transform ganci-chevron"></i>
+                            </div>
+                        </summary>
+                        <div id="ganci-dropzone" class="px-3 pb-3 space-y-2.5">
+                            <!-- Pilihan Preset Jumlah Foto per Ganci -->
+                            <div class="grid grid-cols-3 gap-1 bg-zinc-950 p-1 rounded-lg border border-zinc-800">
+                                <button type="button" data-ganci-mode="1" class="ganci-mode-btn py-1 rounded text-[11px] font-bold transition bg-zinc-900 text-zinc-400 hover:text-zinc-200">1 Foto</button>
+                                <button type="button" data-ganci-mode="2" class="ganci-mode-btn py-1 rounded text-[11px] font-bold transition bg-zinc-900 text-zinc-400 hover:text-zinc-200">2 Foto</button>
+                                <button type="button" data-ganci-mode="3" class="ganci-mode-btn py-1 rounded text-[11px] font-bold transition bg-amber-600 text-white shadow">3 Foto</button>
+                            </div>
+
+                            <!-- Live Mini Preview (23:52) + Pengaturan Frame -->
+                            <div class="flex gap-2.5 items-start">
+                                <div class="flex flex-col items-center gap-1 shrink-0">
+                                    <div id="ganci-preview-shell" class="ganci-preview-shell rounded-sm bg-white" title="Klik slot untuk isi/ganti foto, atau seret beberapa foto ke sini"></div>
+                                    <span id="ganci-slot-info" class="text-[9px] text-zinc-400 font-mono text-center">3 × (20.6×15.7 mm)</span>
+                                </div>
+                                <div class="flex-1 min-w-0 space-y-2">
+                                    <div>
+                                        <span class="block text-[10px] text-zinc-400 mb-1">Warna Frame</span>
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <button type="button" class="ganci-swatch" data-ganci-bg="#ffffff" style="background:#ffffff" title="Putih"></button>
+                                            <button type="button" class="ganci-swatch" data-ganci-bg="#111827" style="background:#111827" title="Hitam"></button>
+                                            <button type="button" class="ganci-swatch" data-ganci-bg="#fdf8f2" style="background:#fdf8f2" title="Krem"></button>
+                                            <button type="button" class="ganci-swatch" data-ganci-bg="#fce7f3" style="background:#fce7f3" title="Pink Pastel"></button>
+                                            <input type="color" id="ganci-bg-color" value="#ffffff" class="w-5 h-5 rounded cursor-pointer bg-transparent border border-zinc-600 p-0" title="Warna Custom">
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-1.5">
+                                        <div>
+                                            <label for="ganci-border-mm" class="block text-[10px] text-zinc-400 mb-0.5">Border</label>
+                                            <select id="ganci-border-mm" class="w-full bg-zinc-900 border border-zinc-700 rounded px-1 py-1 text-[10px] text-zinc-200 outline-none">
+                                                <option value="0">0 mm</option>
+                                                <option value="0.8">0.8 mm</option>
+                                                <option value="1.2" selected>1.2 mm</option>
+                                                <option value="1.6">1.6 mm</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label for="ganci-radius-mm" class="block text-[10px] text-zinc-400 mb-0.5">Sudut</label>
+                                            <select id="ganci-radius-mm" class="w-full bg-zinc-900 border border-zinc-700 rounded px-1 py-1 text-[10px] text-zinc-200 outline-none">
+                                                <option value="0" selected>Kotak</option>
+                                                <option value="0.8">Halus</option>
+                                                <option value="1.5">Bulat</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label for="ganci-label-text" class="block text-[10px] text-zinc-400 mb-0.5">Teks Bawah (Opsional)</label>
+                                        <input type="text" id="ganci-label-text" maxlength="26" placeholder="Mis: Bestie 2026" class="w-full bg-zinc-900 border border-zinc-700 rounded px-1.5 py-1 text-[10px] text-zinc-100 outline-none focus:border-amber-500">
+                                    </div>
+                                    <label class="flex items-center gap-1.5 text-[10px] text-zinc-400 cursor-pointer leading-tight">
+                                        <input type="checkbox" id="ganci-repeat-missing" class="accent-amber-500 rounded">
+                                        <span>Ulangi foto jika slot kurang</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Input tersembunyi untuk slot tunggal & batch -->
+                            <input type="file" id="ganci-slot-file-input" accept="image/*" class="hidden">
+                            <input type="file" id="ganci-batch-input" accept="image/*" multiple class="hidden">
+
+                            <!-- Tombol Aksi Generator Ganci -->
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" id="btn-ganci-add-queue" class="bg-amber-600 hover:bg-amber-500 text-white py-1.5 rounded text-[10px] font-bold transition flex items-center justify-center gap-1">
+                                    <i class="fa-solid fa-plus"></i> Masuk Antrian
+                                </button>
+                                <label for="ganci-batch-input" class="cursor-pointer bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-amber-300 py-1.5 rounded text-[10px] font-bold transition flex items-center justify-center gap-1" title="Pilih banyak foto sekaligus — otomatis digabung per 1/2/3 foto!">
+                                    <i class="fa-solid fa-layer-group"></i> Batch Foto
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 text-[10px]">
+                                <button type="button" id="btn-ganci-from-filmstrip" class="text-sky-400 hover:underline whitespace-nowrap"><i class="fa-solid fa-film mr-0.5"></i> Batch dari Filmstrip</button>
+                                <button type="button" id="btn-ganci-clear-slots" class="text-rose-400 hover:underline whitespace-nowrap">Reset Slot</button>
+                            </div>
+
+                            <!-- Hint Cepat Ganti Kertas Ganci -->
+                            <div id="ganci-paper-hint" class="hidden bg-amber-500/10 border border-amber-500/30 rounded p-2 text-[10px] text-amber-200 space-y-1">
+                                <span>Preset kertas saat ini bukan Ganci. Pilih cepat:</span>
+                                <div class="flex gap-1 flex-wrap">
+                                    <button type="button" data-ganci-preset-jump="ganci-40-a4" class="bg-zinc-900 hover:bg-amber-600 hover:text-white border border-amber-500/40 px-1.5 py-0.5 rounded font-bold transition">40/A4</button>
+                                    <button type="button" data-ganci-preset-jump="ganci-48-f4" class="bg-zinc-900 hover:bg-amber-600 hover:text-white border border-amber-500/40 px-1.5 py-0.5 rounded font-bold transition">48/F4</button>
+                                    <button type="button" data-ganci-preset-jump="ganci-8-4r" class="bg-zinc-900 hover:bg-amber-600 hover:text-white border border-amber-500/40 px-1.5 py-0.5 rounded font-bold transition">8/4R</button>
+                                </div>
+                            </div>
+                            <div id="ganci-status" class="hidden text-[10px] rounded p-2 leading-relaxed border"></div>
+                        </div>
+                    </details>
 
                     <!-- 4. Antrian Foto Booth -->
                     <div class="p-3 space-y-2">
@@ -1015,20 +1167,24 @@ export default {
 
         const LAYOUT_STORAGE_KEY = 'print_layout_v1';
         const BOOTH_SETTINGS_KEY = 'booth_settings_v1';
+        const GANCI_SETTINGS_KEY = 'ganci_composer_v1';
+        const GANCI_WIDTH_MM = 23;
+        const GANCI_HEIGHT_MM = 52;
+        const GANCI_EXPORT_DPI = 600;
         const PX_PER_MM_96 = 96 / 25.4;
 
         const BOOTH_PRESETS = {
             '2strip-4r': {
-                label: '2 Strip (2×6") / Kertas 4R',
+                label: '2 Strip (½ 4R · 51×152 mm) / 4R',
                 pageW: 102, pageH: 152, cols: 2, rows: 1,
                 defaultMargin: 0, defaultGap: 0, defaultDup: 'dup-2',
-                slotNote: 'Slot: 51 × 152 mm (Presisi 100%)'
+                slotNote: 'Slot: 51 × 152 mm (Setengah 4R · Presisi 100%)'
             },
-            '1full-4r': {
-                label: '1 Foto Full 4R (102×152 mm)',
-                pageW: 102, pageH: 152, cols: 1, rows: 1,
+            '1strip-half4r': {
+                label: '1 Strip Satuan (½ 4R · 51×152 mm)',
+                pageW: 51, pageH: 152, cols: 1, rows: 1,
                 defaultMargin: 0, defaultGap: 0, defaultDup: 'seq',
-                slotNote: 'Slot: 102 × 152 mm (Borderless)'
+                slotNote: 'Slot: 51 × 152 mm (Setengah 4R · Multi-Hal)'
             },
             '4strip-a4': {
                 label: '4 Strip (51×152 mm) / A4',
@@ -1050,6 +1206,12 @@ export default {
                 defaultMargin: 5, defaultGap: 1, defaultDup: 'dup-2',
                 slotNote: 'Slot: ~49 × 143 mm (Fit A4 ~94%)'
             },
+            '1full-4r': {
+                label: '1 Foto Full 4R (102×152 mm)',
+                pageW: 102, pageH: 152, cols: 1, rows: 1,
+                defaultMargin: 0, defaultGap: 0, defaultDup: 'seq',
+                slotNote: 'Slot: 102 × 152 mm (Borderless)'
+            },
             '4foto-a4': {
                 label: '4 Foto 3R (89×127 mm) / A4',
                 pageW: 210, pageH: 297, cols: 2, rows: 2,
@@ -1069,6 +1231,33 @@ export default {
                 pageW: 210, pageH: 297, cols: 2, rows: 2,
                 defaultMargin: 5, defaultGap: 2, defaultDup: 'seq',
                 slotNote: 'Slot: ~99 × 142.5 mm (Hampir 4R)'
+            },
+            'ganci-40-a4': {
+                label: '40 Ganci (23×52 mm) / A4',
+                pageW: 210, pageH: 297, cols: 8, rows: 5,
+                fixedSlotW: 23, fixedSlotH: 52,
+                defaultMargin: 5, defaultGap: 2, defaultDup: 'seq',
+                slotNote: 'Slot: 23 × 52 mm × 40/lbr A4 (Presisi 100%)'
+            },
+            'ganci-48-f4': {
+                label: '48 Ganci (23×52 mm) / F4',
+                pageW: 215, pageH: 330, cols: 8, rows: 6,
+                fixedSlotW: 23, fixedSlotH: 52,
+                defaultMargin: 4, defaultGap: 2, defaultDup: 'seq',
+                slotNote: 'Slot: 23 × 52 mm × 48/lbr F4 (Presisi 100%)'
+            },
+            'ganci-8-4r': {
+                label: '8 Ganci (23×52 mm) / 4R',
+                pageW: 102, pageH: 152, cols: 4, rows: 2,
+                fixedSlotW: 23, fixedSlotH: 52,
+                defaultMargin: 2, defaultGap: 2, defaultDup: 'seq',
+                slotNote: 'Slot: 23 × 52 mm × 8/lbr 4R (Presisi 100%)'
+            },
+            'ganci-1-unit': {
+                label: '1 Ganci Satuan (23×52 mm)',
+                pageW: 23, pageH: 52, cols: 1, rows: 1,
+                defaultMargin: 0, defaultGap: 0, defaultDup: 'seq',
+                slotNote: 'Slot: 23 × 52 mm (Export satuan / custom)'
             }
         };
 
@@ -1076,8 +1265,14 @@ export default {
         let boothItems = [];
         const boothSourceUrlCache = new Map();
         const boothRotatedUrlCache = new Map();
+        const boothRotatedPromiseCache = new Map();
         let boothPollTimer = null;
         let lastBoothPollUrl = '';
+
+        let ganciMode = 3;
+        let ganciSlots = [null, null, null]; // { blob, url, name, natW, natH } | null
+        let ganciActiveSlotTarget = 0;
+        let ganciBatchCounter = 0;
 
         let idSeq = 0;
         let cropper = null;
@@ -1257,6 +1452,23 @@ export default {
             btnBoothPrint: document.getElementById('btn-booth-print'),
             boothPaperContainer: document.getElementById('booth-paper-container'),
             boothPrintArea: document.getElementById('booth-print-area'),
+
+            ganciComposerDetails: document.getElementById('ganci-composer-details'),
+            ganciDropzone: document.getElementById('ganci-dropzone'),
+            ganciPreviewShell: document.getElementById('ganci-preview-shell'),
+            ganciSlotInfo: document.getElementById('ganci-slot-info'),
+            ganciBgColor: document.getElementById('ganci-bg-color'),
+            ganciBorderMm: document.getElementById('ganci-border-mm'),
+            ganciRadiusMm: document.getElementById('ganci-radius-mm'),
+            ganciLabelText: document.getElementById('ganci-label-text'),
+            ganciRepeatMissing: document.getElementById('ganci-repeat-missing'),
+            ganciSlotFileInput: document.getElementById('ganci-slot-file-input'),
+            ganciBatchInput: document.getElementById('ganci-batch-input'),
+            btnGanciAddQueue: document.getElementById('btn-ganci-add-queue'),
+            btnGanciFromFilmstrip: document.getElementById('btn-ganci-from-filmstrip'),
+            btnGanciClearSlots: document.getElementById('btn-ganci-clear-slots'),
+            ganciPaperHint: document.getElementById('ganci-paper-hint'),
+            ganciStatus: document.getElementById('ganci-status'),
         };
 
         // --- HELPER UTILITIES ---
@@ -3041,8 +3253,12 @@ export default {
             let pageW = 210, pageH = 297;
             if (val === 'paper-a4') {
                 pageW = 210; pageH = 297;
+            } else if (val === 'paper-f4') {
+                pageW = 215; pageH = 330;
             } else if (val === 'paper-4r') {
                 pageW = 102; pageH = 152;
+            } else if (val === 'paper-strip') {
+                pageW = 51; pageH = 152;
             } else {
                 pageW = Math.min(1000, Math.max(20, parseFloat(dom.paperW.value) || 210));
                 pageH = Math.min(1000, Math.max(20, parseFloat(dom.paperH.value) || 297));
@@ -3365,6 +3581,7 @@ export default {
         // --- PENGATURAN KERTAS CETAK ---
         dom.paperSize.addEventListener('change', (e) => {
             dom.customPaperInputs.style.display = e.target.value === 'paper-custom' ? 'flex' : 'none';
+            if (e.target.value === 'paper-strip') dom.paperMargin.value = 'margin-none';
             renderMultiPagePaper();
         });
 
@@ -3442,6 +3659,7 @@ export default {
             const canvasH = Math.round(pageH * pxPerMm);
 
             setLoading(true, `Merender ${pages.length} halaman JPG 300 DPI...`);
+            const printImgCache = new Map();
             try {
                 for (let i = 0; i < pages.length; i++) {
                     setLoading(true, `Merender Halaman ${i + 1} dari ${pages.length}...`);
@@ -3457,7 +3675,11 @@ export default {
                     for (const entry of pages[i]) {
                         const rec = collectionMap.get(entry.sourceKey);
                         if (!rec) continue;
-                        const img = await loadImage(rec.url);
+                        let img = printImgCache.get(entry.sourceKey);
+                        if (!img) {
+                            img = await loadImage(rec.url);
+                            printImgCache.set(entry.sourceKey, img);
+                        }
                         const dx = (padMm + entry.xMm) * pxPerMm;
                         const dy = (padMm + entry.yMm) * pxPerMm;
                         const dw = entry.renderW * pxPerMm;
@@ -3480,7 +3702,8 @@ export default {
                     }
 
                     const blob = await canvasToBlob(canvas, 'image/jpeg', 1.0);
-                    triggerDownload(blob, `StudioPro_Kertas_Hal_${i + 1}_${Date.now()}.jpg`);
+                    const pNum = String(i + 1).padStart(pages.length >= 10 ? 2 : 1, '0');
+                    triggerDownload(blob, `StudioPro_Kertas_Hal_${pNum}_${Date.now()}.jpg`);
                     await new Promise(r => setTimeout(r, 200));
                 }
             } catch (err) {
@@ -3693,20 +3916,29 @@ export default {
             if (boothRotatedUrlCache.has(cacheKey)) {
                 return boothRotatedUrlCache.get(cacheKey);
             }
+            if (boothRotatedPromiseCache.has(cacheKey)) {
+                return boothRotatedPromiseCache.get(cacheKey);
+            }
 
-            const img = await loadImage(baseUrl);
-            const canvas = document.createElement('canvas');
-            const swap = normRot === 90 || normRot === 270;
-            canvas.width = swap ? img.naturalHeight : img.naturalWidth;
-            canvas.height = swap ? img.naturalWidth : img.naturalHeight;
-            const ctx = canvas.getContext('2d');
-            ctx.translate(canvas.width / 2, canvas.height / 2);
-            ctx.rotate((normRot * Math.PI) / 180);
-            ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
-            const blob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
-            const u = URL.createObjectURL(blob);
-            boothRotatedUrlCache.set(cacheKey, u);
-            return u;
+            const task = (async () => {
+                const img = await loadImage(baseUrl);
+                const canvas = document.createElement('canvas');
+                const swap = normRot === 90 || normRot === 270;
+                canvas.width = swap ? img.naturalHeight : img.naturalWidth;
+                canvas.height = swap ? img.naturalWidth : img.naturalHeight;
+                const ctx = canvas.getContext('2d');
+                ctx.translate(canvas.width / 2, canvas.height / 2);
+                ctx.rotate((normRot * Math.PI) / 180);
+                ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+                const blob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
+                const u = URL.createObjectURL(blob);
+                boothRotatedUrlCache.set(cacheKey, u);
+                return u;
+            })().finally(() => {
+                boothRotatedPromiseCache.delete(cacheKey);
+            });
+            boothRotatedPromiseCache.set(cacheKey, task);
+            return task;
         }
 
         async function loadBoothStateFromCache() {
@@ -3749,6 +3981,7 @@ export default {
                 });
             }
 
+            if (typeof loadGanciSettings === 'function') await loadGanciSettings();
             renderBoothQueueDOM();
             if (activeModule === 'booth') renderBoothPages();
             else {
@@ -4126,7 +4359,8 @@ export default {
                 return;
             }
 
-            dom.boothSheetCountBadge.textContent = `${pages.length} Lembar`;
+            const totalSlotsUsed = pages.reduce((acc, pg) => acc + pg.length, 0);
+            dom.boothSheetCountBadge.textContent = `${pages.length} Lbr · ${totalSlotsUsed} Slot`;
 
             pages.forEach((pageItems, pageIdx) => {
                 const wrap = document.createElement('div');
@@ -4215,6 +4449,7 @@ export default {
             const canvasH = Math.round(preset.pageH * pxPerMm);
 
             setLoading(true, `Merender ${pages.length} lembar Photobooth (300 DPI)...`);
+            const boothImgCache = new Map();
             try {
                 for (let p = 0; p < pages.length; p++) {
                     setLoading(true, `Merender Lembar ${p + 1} dari ${pages.length}...`);
@@ -4233,7 +4468,11 @@ export default {
                         const slot = slots[i];
                         if (!item || !slot) continue;
 
-                        const img = await loadImage(item.url);
+                        let img = boothImgCache.get(item.key);
+                        if (!img) {
+                            img = await loadImage(item.url);
+                            boothImgCache.set(item.key, img);
+                        }
                         const natW = img.naturalWidth || item.natW;
                         const natH = img.naturalHeight || item.natH;
                         const rot = resolveBoothEffectiveRotation(natW, natH, slot.wMm, slot.hMm, item.rotation, s.autoRotate);
@@ -4280,7 +4519,8 @@ export default {
                     }
 
                     const blob = await canvasToBlob(canvas, 'image/jpeg', 1.0);
-                    triggerDownload(blob, `Photobooth_${s.presetKey}_Hal_${p + 1}_${Date.now()}.jpg`);
+                    const pNum = String(p + 1).padStart(pages.length >= 10 ? 2 : 1, '0');
+                    triggerDownload(blob, `Photobooth_${s.presetKey}_Hal_${pNum}_${Date.now()}.jpg`);
                     await new Promise(r => setTimeout(r, 200));
                 }
             } catch (err) {
@@ -4514,6 +4754,10 @@ export default {
             dom.boothGapMm.value = preset.defaultGap;
             dom.boothDupMode.value = preset.defaultDup;
             updateBoothPresetNote();
+            if (typeof syncGanciPaperHint === 'function') syncGanciPaperHint();
+            if (dom.boothPreset.value.startsWith('ganci-') && dom.ganciComposerDetails) {
+                dom.ganciComposerDetails.open = true;
+            }
             await saveBoothSettings();
             renderBoothPages();
         });
@@ -4568,28 +4812,33 @@ export default {
             const printedKeys = new Set();
             pages.flat().forEach(it => { if (it) printedKeys.add(it.key); });
 
+            const markPrintedAfterDialog = async () => {
+                for (const item of boothItems) {
+                    if (printedKeys.has(item.key) && !item.printed) {
+                        item.printed = true;
+                        await persistBoothItemMeta(item);
+                    }
+                }
+                renderBoothQueueDOM();
+                renderBoothPages();
+            };
+
             const isElectron = typeof window !== 'undefined' &&
                 window.process && window.process.versions && window.process.versions.electron &&
                 typeof require === 'function';
             if (isElectron) {
                 try {
                     require('electron').ipcRenderer.send('print-native');
+                    setTimeout(markPrintedAfterDialog, 2000);
                 } catch (e) {
                     console.warn('Fallback ke window.print():', e);
+                    window.addEventListener('afterprint', () => { markPrintedAfterDialog(); }, { once: true });
                     window.print();
                 }
             } else {
+                window.addEventListener('afterprint', () => { markPrintedAfterDialog(); }, { once: true });
                 window.print();
             }
-
-            for (const item of boothItems) {
-                if (printedKeys.has(item.key) && !item.printed) {
-                    item.printed = true;
-                    await persistBoothItemMeta(item);
-                }
-            }
-            renderBoothQueueDOM();
-            renderBoothPages();
         });
 
         function toggleBoothFullscreen() {
@@ -4647,6 +4896,500 @@ export default {
                 if (dom.boothPaperContainer.classList.contains('fixed')) toggleBoothFullscreen();
             }
         });
+
+        // =========================================================================
+        // FITUR 4: GENERATOR PRESET FOTO GANCI 23×52 mm (1 / 2 / 3 FOTO) — 600 DPI
+        // =========================================================================
+
+        function getGanciLayoutSlots(count, borderMm = 1.2, labelText = '') {
+            const n = (count === 1 || count === 2 || count === 3) ? count : 3;
+            const b = Math.min(3, Math.max(0, Number(borderMm) || 0));
+            const hasLabel = String(labelText || '').trim().length > 0;
+            const footerMm = hasLabel ? 5.2 : 0;
+            const totalW = GANCI_WIDTH_MM;
+            const totalH = GANCI_HEIGHT_MM;
+
+            const innerW = Math.max(4, totalW - b * 2);
+            const innerH = Math.max(4, totalH - footerMm - b * (n + 1));
+            const slotH = innerH / n;
+
+            const slots = [];
+            for (let i = 0; i < n; i++) {
+                slots.push({
+                    xMm: Number(b.toFixed(3)),
+                    yMm: Number((b + i * (slotH + b)).toFixed(3)),
+                    wMm: Number(innerW.toFixed(3)),
+                    hMm: Number(slotH.toFixed(3))
+                });
+            }
+            return {
+                totalW,
+                totalH,
+                slots,
+                footer: hasLabel ? {
+                    yMm: Number((totalH - footerMm).toFixed(3)),
+                    hMm: footerMm,
+                    text: String(labelText).trim().slice(0, 26)
+                } : null
+            };
+        }
+
+        function isDarkHexColor(hex) {
+            const m = String(hex || '#ffffff').replace('#', '').trim();
+            if (m.length !== 6) return false;
+            const r = parseInt(m.slice(0, 2), 16);
+            const g = parseInt(m.slice(2, 4), 16);
+            const b = parseInt(m.slice(4, 6), 16);
+            return (0.299 * r + 0.587 * g + 0.114 * b) < 135;
+        }
+
+        function setGanciStatus(msg, tone = 'info') {
+            if (!dom.ganciStatus) return;
+            if (!msg) {
+                dom.ganciStatus.classList.add('hidden');
+                dom.ganciStatus.textContent = '';
+                return;
+            }
+            const styles = {
+                info: 'bg-sky-500/10 border-sky-500/30 text-sky-300',
+                ok: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300',
+                warn: 'bg-amber-500/10 border-amber-500/30 text-amber-200',
+                err: 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+            };
+            dom.ganciStatus.className = `text-[10px] rounded p-2 leading-relaxed border ${styles[tone] || styles.info}`;
+            dom.ganciStatus.textContent = msg;
+            dom.ganciStatus.classList.remove('hidden');
+        }
+
+        function syncGanciPaperHint() {
+            if (!dom.ganciPaperHint) return;
+            const isGanciPreset = String(dom.boothPreset.value || '').startsWith('ganci-');
+            dom.ganciPaperHint.classList.toggle('hidden', isGanciPreset);
+        }
+
+        function getGanciOptions() {
+            return {
+                mode: ganciMode,
+                bgColor: dom.ganciBgColor.value || '#ffffff',
+                borderMm: parseFloat(dom.ganciBorderMm.value) || 0,
+                radiusMm: parseFloat(dom.ganciRadiusMm.value) || 0,
+                labelText: (dom.ganciLabelText.value || '').trim().slice(0, 26),
+                repeatMissing: Boolean(dom.ganciRepeatMissing.checked)
+            };
+        }
+
+        async function saveGanciSettings() {
+            await localforage.setItem(GANCI_SETTINGS_KEY, getGanciOptions());
+        }
+
+        function updateGanciModeButtons() {
+            document.querySelectorAll('.ganci-mode-btn').forEach(btn => {
+                const m = parseInt(btn.getAttribute('data-ganci-mode'), 10);
+                if (m === ganciMode) {
+                    btn.className = 'ganci-mode-btn py-1 rounded text-[11px] font-bold transition bg-amber-600 text-white shadow';
+                } else {
+                    btn.className = 'ganci-mode-btn py-1 rounded text-[11px] font-bold transition bg-zinc-900 text-zinc-400 hover:text-zinc-200';
+                }
+            });
+        }
+
+        function drawRoundedRectPath(ctx, x, y, w, h, r) {
+            const rr = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            if (rr <= 0) {
+                ctx.rect(x, y, w, h);
+            } else {
+                ctx.moveTo(x + rr, y);
+                ctx.lineTo(x + w - rr, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+                ctx.lineTo(x + w, y + h - rr);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+                ctx.lineTo(x + rr, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+                ctx.lineTo(x, y + rr);
+                ctx.quadraticCurveTo(x, y, x + rr, y);
+                ctx.closePath();
+            }
+        }
+
+        function renderGanciPreviewDOM() {
+            if (!dom.ganciPreviewShell) return;
+            const opts = getGanciOptions();
+            const layout = getGanciLayoutSlots(opts.mode, opts.borderMm, opts.labelText);
+            dom.ganciPreviewShell.style.backgroundColor = opts.bgColor;
+            dom.ganciPreviewShell.innerHTML = '';
+
+            const slot0 = layout.slots[0];
+            dom.ganciSlotInfo.textContent = `${opts.mode} × (${slot0.wMm.toFixed(1)}×${slot0.hMm.toFixed(1)} mm)`;
+
+            layout.slots.forEach((slot, idx) => {
+                const entry = ganciSlots[idx];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'ganci-slot-btn' + (entry ? ' has-img' : '');
+                btn.style.left = `${(slot.xMm / layout.totalW) * 100}%`;
+                btn.style.top = `${(slot.yMm / layout.totalH) * 100}%`;
+                btn.style.width = `${(slot.wMm / layout.totalW) * 100}%`;
+                btn.style.height = `${(slot.hMm / layout.totalH) * 100}%`;
+                btn.style.borderRadius = `${(opts.radiusMm / layout.totalW) * 92}px`;
+                btn.title = entry ? `Slot ${idx + 1}: ${entry.name} (klik untuk ganti)` : `Klik untuk pilih Foto ${idx + 1}`;
+
+                if (entry) {
+                    const img = document.createElement('img');
+                    img.src = entry.url;
+                    img.alt = entry.name;
+                    img.className = 'w-full h-full object-cover block pointer-events-none';
+                    btn.appendChild(img);
+                } else {
+                    btn.innerHTML = `<i class="fa-regular fa-image text-[12px] mb-0.5 opacity-60"></i><span class="text-[9px] font-bold">Foto ${idx + 1}</span>`;
+                }
+
+                btn.onclick = () => {
+                    ganciActiveSlotTarget = idx;
+                    dom.ganciSlotFileInput.value = '';
+                    dom.ganciSlotFileInput.click();
+                };
+                dom.ganciPreviewShell.appendChild(btn);
+            });
+
+            if (layout.footer) {
+                const f = document.createElement('div');
+                f.style.position = 'absolute';
+                f.style.left = '0';
+                f.style.right = '0';
+                f.style.top = `${(layout.footer.yMm / layout.totalH) * 100}%`;
+                f.style.height = `${(layout.footer.hMm / layout.totalH) * 100}%`;
+                f.style.display = 'flex';
+                f.style.alignItems = 'center';
+                f.style.justifyContent = 'center';
+                f.style.fontSize = '8px';
+                f.style.fontWeight = '700';
+                f.style.padding = '0 4px';
+                f.style.color = isDarkHexColor(opts.bgColor) ? '#f8fafc' : '#0f172a';
+                f.style.whiteSpace = 'nowrap';
+                f.style.overflow = 'hidden';
+                f.style.textOverflow = 'ellipsis';
+                f.textContent = layout.footer.text;
+                dom.ganciPreviewShell.appendChild(f);
+            }
+        }
+
+        function clearGanciStagingSlots() {
+            for (let i = 0; i < ganciSlots.length; i++) {
+                if (ganciSlots[i]?.url) URL.revokeObjectURL(ganciSlots[i].url);
+                ganciSlots[i] = null;
+            }
+            renderGanciPreviewDOM();
+        }
+
+        async function loadGanciBlobToStaging(blob, name = 'foto.jpg') {
+            const url = URL.createObjectURL(blob);
+            try {
+                const img = await loadImage(url);
+                const natW = img.naturalWidth || img.width;
+                const natH = img.naturalHeight || img.height;
+                if (!natW || !natH) throw new Error('Invalid image');
+                return { blob, url, name, natW, natH };
+            } catch (err) {
+                URL.revokeObjectURL(url);
+                throw err;
+            }
+        }
+
+        async function renderGanciCompositionBlob(slotEntries, opts) {
+            const pxPerMm = GANCI_EXPORT_DPI / 25.4;
+            const canvasW = Math.round(GANCI_WIDTH_MM * pxPerMm);   // 543 px @ 600 DPI
+            const canvasH = Math.round(GANCI_HEIGHT_MM * pxPerMm);  // 1228 px @ 600 DPI
+            const layout = getGanciLayoutSlots(opts.mode, opts.borderMm, opts.labelText);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = canvasW;
+            canvas.height = canvasH;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+
+            ctx.fillStyle = opts.bgColor || '#ffffff';
+            ctx.fillRect(0, 0, canvasW, canvasH);
+
+            const radiusPx = Math.max(0, (opts.radiusMm || 0) * pxPerMm);
+            const loadedMap = new Map();
+
+            for (let i = 0; i < layout.slots.length; i++) {
+                const entry = slotEntries[i];
+                if (!entry) continue;
+                const slot = layout.slots[i];
+
+                let img = loadedMap.get(entry.url);
+                if (!img) {
+                    img = await loadImage(entry.url);
+                    loadedMap.set(entry.url, img);
+                }
+
+                const dx = slot.xMm * pxPerMm;
+                const dy = slot.yMm * pxPerMm;
+                const dw = slot.wMm * pxPerMm;
+                const dh = slot.hMm * pxPerMm;
+                const imgAspect = (img.naturalWidth || entry.natW) / (img.naturalHeight || entry.natH);
+                const slotAspect = dw / dh;
+
+                let drawW, drawH;
+                if (imgAspect > slotAspect) {
+                    drawH = dh;
+                    drawW = dh * imgAspect;
+                } else {
+                    drawW = dw;
+                    drawH = dw / imgAspect;
+                }
+                const drawX = dx + (dw - drawW) / 2;
+                const drawY = dy + (dh - drawH) / 2;
+
+                ctx.save();
+                drawRoundedRectPath(ctx, dx, dy, dw, dh, radiusPx);
+                ctx.clip();
+                ctx.drawImage(img, drawX, drawY, drawW, drawH);
+                ctx.restore();
+            }
+
+            if (layout.footer) {
+                ctx.save();
+                ctx.fillStyle = isDarkHexColor(opts.bgColor) ? '#f8fafc' : '#0f172a';
+                const fontSize = Math.round(2.3 * pxPerMm);
+                ctx.font = `700 ${fontSize}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(layout.footer.text, canvasW / 2, (layout.footer.yMm + layout.footer.hMm / 2) * pxPerMm, canvasW - 2.4 * pxPerMm);
+                ctx.restore();
+            }
+
+            return await canvasToBlob(canvas, 'image/png');
+        }
+
+        async function loadGanciSettings() {
+            const saved = await localforage.getItem(GANCI_SETTINGS_KEY);
+            if (saved && typeof saved === 'object') {
+                if (saved.mode === 1 || saved.mode === 2 || saved.mode === 3) ganciMode = saved.mode;
+                if (saved.bgColor) dom.ganciBgColor.value = saved.bgColor;
+                if (saved.borderMm !== undefined) dom.ganciBorderMm.value = String(saved.borderMm);
+                if (saved.radiusMm !== undefined) dom.ganciRadiusMm.value = String(saved.radiusMm);
+                if (typeof saved.labelText === 'string') dom.ganciLabelText.value = saved.labelText;
+                if (saved.repeatMissing !== undefined) dom.ganciRepeatMissing.checked = Boolean(saved.repeatMissing);
+            }
+            updateGanciModeButtons();
+            renderGanciPreviewDOM();
+            syncGanciPaperHint();
+            if (String(dom.boothPreset.value || '').startsWith('ganci-') && dom.ganciComposerDetails) {
+                dom.ganciComposerDetails.open = true;
+            }
+        }
+
+        async function composeCurrentGanciSlotsToQueue() {
+            const opts = getGanciOptions();
+            const needed = opts.mode;
+            const activeSlice = ganciSlots.slice(0, needed);
+            const filled = activeSlice.filter(Boolean);
+            if (filled.length === 0) {
+                return setGanciStatus('Klik slot foto di atas untuk mengisi minimal 1 foto, atau gunakan "Batch Foto".', 'warn');
+            }
+            if (filled.length < needed && !opts.repeatMissing) {
+                return setGanciStatus(`Slot belum penuh (${filled.length}/${needed}). Isi foto ke-${filled.length + 1} atau centang "Ulangi foto jika slot kurang".`, 'warn');
+            }
+
+            const finalEntries = [];
+            for (let i = 0; i < needed; i++) {
+                finalEntries.push(activeSlice[i] || filled[i % filled.length]);
+            }
+
+            setLoading(true, `Merender Ganci ${needed} Foto (23×52 mm @ 600 DPI)...`);
+            try {
+                const blob = await renderGanciCompositionBlob(finalEntries, opts);
+                ganciBatchCounter++;
+                const filename = `Ganci_${needed}F_${String(ganciBatchCounter).padStart(2, '0')}.png`;
+                await addBoothBlobItem(blob, filename);
+                renderBoothQueueDOM();
+                renderBoothPages();
+                syncGanciPaperHint();
+                setGanciStatus(`Berhasil menambah "${filename}" (23×52 mm) ke antrian cetak!`, 'ok');
+            } catch (err) {
+                console.error(err);
+                setGanciStatus('Gagal membuat ganci: ' + (err.message || 'kesalahan render'), 'err');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function batchBuildGanciFromBlobs(blobItems) {
+            if (!blobItems || blobItems.length === 0) return;
+            const opts = getGanciOptions();
+            const groupSize = opts.mode;
+            const stagedEntries = [];
+            let created = 0;
+            let failed = 0;
+
+            setLoading(true, `Memproses ${blobItems.length} foto menjadi Ganci ${groupSize} Foto...`);
+            try {
+                for (let i = 0; i < blobItems.length; i++) {
+                    const src = blobItems[i];
+                    try {
+                        stagedEntries.push(await loadGanciBlobToStaging(src.blob, src.name || `foto_${i + 1}.jpg`));
+                    } catch (_) {
+                        failed++;
+                        continue;
+                    }
+
+                    if (stagedEntries.length === groupSize) {
+                        setLoading(true, `Merender Ganci #${created + 1} (${i + 1}/${blobItems.length} foto)...`);
+                        const outBlob = await renderGanciCompositionBlob(stagedEntries, opts);
+                        ganciBatchCounter++;
+                        const fname = `Ganci_${groupSize}F_${String(ganciBatchCounter).padStart(3, '0')}.png`;
+                        await addBoothBlobItem(outBlob, fname);
+                        created++;
+                        stagedEntries.forEach(x => URL.revokeObjectURL(x.url));
+                        stagedEntries.length = 0;
+                    }
+                }
+
+                // Jika ada sisa foto kurang dari groupSize
+                if (stagedEntries.length > 0 && opts.repeatMissing) {
+                    const padded = [];
+                    for (let i = 0; i < groupSize; i++) {
+                        padded.push(stagedEntries[i] || stagedEntries[i % stagedEntries.length]);
+                    }
+                    const outBlob = await renderGanciCompositionBlob(padded, opts);
+                    ganciBatchCounter++;
+                    const fname = `Ganci_${groupSize}F_${String(ganciBatchCounter).padStart(3, '0')}.png`;
+                    await addBoothBlobItem(outBlob, fname);
+                    created++;
+                    stagedEntries.forEach(x => URL.revokeObjectURL(x.url));
+                    stagedEntries.length = 0;
+                } else if (stagedEntries.length > 0) {
+                    clearGanciStagingSlots();
+                    for (let i = 0; i < stagedEntries.length && i < 3; i++) {
+                        ganciSlots[i] = stagedEntries[i];
+                    }
+                    renderGanciPreviewDOM();
+                }
+
+                renderBoothQueueDOM();
+                renderBoothPages();
+                syncGanciPaperHint();
+
+                const leftoverNote = stagedEntries.length > 0 ? ` (${stagedEntries.length} sisa foto ditaruh di slot pratinjau)` : '';
+                const failNote = failed > 0 ? `, ${failed} gagal dimuat` : '';
+                setGanciStatus(`Selesai! ${created} ganci (${groupSize} foto/ganci) masuk ke antrian cetak${leftoverNote}${failNote}.`, created > 0 ? 'ok' : 'warn');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // --- EVENT LISTENERS GANCI COMPOSER ---
+        document.querySelectorAll('.ganci-mode-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const nextMode = parseInt(btn.getAttribute('data-ganci-mode'), 10);
+                if (nextMode !== 1 && nextMode !== 2 && nextMode !== 3) return;
+                ganciMode = nextMode;
+                if (nextMode === 1 && dom.ganciBorderMm.value === '1.2') {
+                    dom.ganciBorderMm.value = '0';
+                } else if ((nextMode === 2 || nextMode === 3) && dom.ganciBorderMm.value === '0') {
+                    dom.ganciBorderMm.value = '1.2';
+                }
+                updateGanciModeButtons();
+                renderGanciPreviewDOM();
+                await saveGanciSettings();
+            });
+        });
+
+        document.querySelectorAll('.ganci-swatch').forEach(sw => {
+            sw.addEventListener('click', async () => {
+                const col = sw.getAttribute('data-ganci-bg');
+                if (col) dom.ganciBgColor.value = col;
+                renderGanciPreviewDOM();
+                await saveGanciSettings();
+            });
+        });
+
+        [dom.ganciBgColor, dom.ganciBorderMm, dom.ganciRadiusMm, dom.ganciLabelText, dom.ganciRepeatMissing].forEach(el => {
+            el.addEventListener('input', renderGanciPreviewDOM);
+            el.addEventListener('change', async () => {
+                renderGanciPreviewDOM();
+                await saveGanciSettings();
+            });
+        });
+
+        dom.ganciSlotFileInput.addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                const loaded = await loadGanciBlobToStaging(file, file.name);
+                if (ganciSlots[ganciActiveSlotTarget]?.url) URL.revokeObjectURL(ganciSlots[ganciActiveSlotTarget].url);
+                ganciSlots[ganciActiveSlotTarget] = loaded;
+                renderGanciPreviewDOM();
+                setGanciStatus(`Slot ${ganciActiveSlotTarget + 1} diisi: ${file.name}`, 'info');
+            } catch (_) {
+                setGanciStatus('Gagal memuat gambar yang dipilih.', 'err');
+            } finally {
+                dom.ganciSlotFileInput.value = '';
+            }
+        });
+
+        dom.ganciBatchInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []).filter(f => (f.type && f.type.startsWith('image/')) || /\.(jpe?g|png|webp)$/i.test(f.name || ''));
+            dom.ganciBatchInput.value = '';
+            if (!files.length) return;
+            await batchBuildGanciFromBlobs(files.map(f => ({ blob: f, name: f.name })));
+        });
+
+        // Support drag-drop banyak foto langsung ke area Generator Ganci
+        ['dragenter', 'dragover'].forEach(ev => {
+            dom.ganciDropzone.addEventListener(ev, (e) => {
+                e.preventDefault();
+                dom.ganciDropzone.classList.add('bg-amber-500/5');
+            });
+        });
+        ['dragleave', 'drop'].forEach(ev => {
+            dom.ganciDropzone.addEventListener(ev, (e) => {
+                e.preventDefault();
+                dom.ganciDropzone.classList.remove('bg-amber-500/5');
+            });
+        });
+        dom.ganciDropzone.addEventListener('drop', async (e) => {
+            const files = Array.from(e.dataTransfer?.files || []).filter(f => (f.type && f.type.startsWith('image/')) || /\.(jpe?g|png|webp)$/i.test(f.name || ''));
+            if (!files.length) return;
+            await batchBuildGanciFromBlobs(files.map(f => ({ blob: f, name: f.name })));
+        });
+
+        dom.btnGanciAddQueue.addEventListener('click', composeCurrentGanciSlotsToQueue);
+        dom.btnGanciClearSlots.addEventListener('click', () => {
+            clearGanciStagingSlots();
+            setGanciStatus('Slot pratinjau ganci dikosongkan.', 'info');
+        });
+
+        dom.btnGanciFromFilmstrip.addEventListener('click', async () => {
+            const keys = sortKeysByTime((await localforage.keys()).filter(k => k.startsWith('img_')));
+            if (keys.length === 0) return setGanciStatus('Filmstrip Develop masih kosong. Import foto di tab Develop terlebih dahulu.', 'warn');
+            const items = [];
+            for (let i = 0; i < keys.length; i++) {
+                const data = await localforage.getItem(keys[i]);
+                const src = data?.lastCropUrl || data?.full;
+                if (!src) continue;
+                const blob = src instanceof Blob ? src : await (await fetch(src)).blob();
+                items.push({ blob, name: `filmstrip_${i + 1}.jpg` });
+            }
+            if (items.length === 0) return setGanciStatus('Tidak ada gambar valid di Filmstrip Develop.', 'warn');
+            await batchBuildGanciFromBlobs(items);
+        });
+
+        document.querySelectorAll('[data-ganci-preset-jump]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const target = btn.getAttribute('data-ganci-preset-jump');
+                if (!target || !BOOTH_PRESETS[target]) return;
+                dom.boothPreset.value = target;
+                dom.boothPreset.dispatchEvent(new Event('change', { bubbles: true }));
+                setGanciStatus(`Preset kertas diubah ke: ${BOOTH_PRESETS[target].label}`, 'ok');
+            });
+        });
+
+        // --- END GANCI COMPOSER ---
     </script>
 </body>
 </html>
