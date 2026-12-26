@@ -297,6 +297,50 @@
         }
         .ganci-slot-btn:hover { outline: 2px solid #f59e0b; outline-offset: -2px; }
         .ganci-slot-btn.has-img { border-style: solid; border-color: transparent; background: transparent; }
+        .ganci-slot-crop-badge {
+            position: absolute;
+            left: 2px;
+            bottom: 2px;
+            font-size: 8px;
+            line-height: 1;
+            font-weight: 700;
+            padding: 2px 4px;
+            border-radius: 3px;
+            background: rgba(9,9,11,0.78);
+            color: #fbbf24;
+            border: 1px solid rgba(251,191,36,0.45);
+            pointer-events: none;
+        }
+        .ganci-slot-crop-badge.is-cropped {
+            background: rgba(6,78,59,0.9);
+            color: #6ee7b7;
+            border-color: rgba(16,185,129,0.65);
+        }
+        .ganci-slot-replace-btn {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            background: rgba(9,9,11,0.78);
+            color: #e4e4e7;
+            border: 1px solid rgba(113,113,122,0.6);
+            font-size: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.12s ease, color 0.12s ease;
+        }
+        .ganci-slot-replace-btn:hover { background: #f59e0b; color: #ffffff; border-color: #f59e0b; }
+        .ganci-crop-live-preview {
+            overflow: hidden;
+            background: #09090b;
+            border: 1px solid rgba(245,158,11,0.65);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+        }
+        #ganci-crop-stage .cropper-container { width: 100% !important; height: 100% !important; }
         .ganci-swatch {
             width: 18px;
             height: 18px;
@@ -914,7 +958,9 @@
                                 <optgroup label="Ganci / Keychain (23×52 mm)">
                                     <option value="ganci-40-a4">40 Ganci (23×52 mm) / A4 (210×297 mm)</option>
                                     <option value="ganci-48-f4">48 Ganci (23×52 mm) / F4 (215×330 mm)</option>
+                                    <option value="ganci-12-4r-fit">12 Ganci Fit (~22.4×50.7 mm) / 4R (102×152 mm)</option>
                                     <option value="ganci-8-4r">8 Ganci (23×52 mm) / 4R (102×152 mm)</option>
+                                    <option value="ganci-6-strip-fit">6 Ganci Fit (~22.4×50.7 mm) / Strip ½ 4R</option>
                                     <option value="ganci-1-unit">1 Ganci Satuan (23×52 mm)</option>
                                 </optgroup>
                             </select>
@@ -995,8 +1041,9 @@
                             <!-- Live Mini Preview (23:52) + Pengaturan Frame -->
                             <div class="flex gap-2.5 items-start">
                                 <div class="flex flex-col items-center gap-1 shrink-0">
-                                    <div id="ganci-preview-shell" class="ganci-preview-shell rounded-sm bg-white" title="Klik slot untuk isi/ganti foto, atau seret beberapa foto ke sini"></div>
+                                    <div id="ganci-preview-shell" class="ganci-preview-shell rounded-sm bg-white" title="Slot kosong: klik pilih foto · Slot terisi: klik untuk Crop Manual"></div>
                                     <span id="ganci-slot-info" class="text-[9px] text-zinc-400 font-mono text-center">3 × (20.6×15.7 mm)</span>
+                                    <div id="ganci-slot-crop-bar" class="flex items-center justify-center gap-1 flex-wrap max-w-[96px]"></div>
                                 </div>
                                 <div class="flex-1 min-w-0 space-y-2">
                                     <div>
@@ -1036,6 +1083,10 @@
                                         <input type="checkbox" id="ganci-repeat-missing" class="accent-amber-500 rounded">
                                         <span>Ulangi foto jika slot kurang</span>
                                     </label>
+                                    <label class="flex items-center gap-1.5 text-[10px] text-amber-300/90 cursor-pointer leading-tight" title="Langsung buka jendela Crop Manual setiap kali memilih foto untuk slot ganci">
+                                        <input type="checkbox" id="ganci-auto-crop" class="accent-amber-500 rounded" checked>
+                                        <span>Auto-crop manual saat pilih foto</span>
+                                    </label>
                                 </div>
                             </div>
 
@@ -1063,7 +1114,9 @@
                                 <div class="flex gap-1 flex-wrap">
                                     <button type="button" data-ganci-preset-jump="ganci-40-a4" class="bg-zinc-900 hover:bg-amber-600 hover:text-white border border-amber-500/40 px-1.5 py-0.5 rounded font-bold transition">40/A4</button>
                                     <button type="button" data-ganci-preset-jump="ganci-48-f4" class="bg-zinc-900 hover:bg-amber-600 hover:text-white border border-amber-500/40 px-1.5 py-0.5 rounded font-bold transition">48/F4</button>
+                                    <button type="button" data-ganci-preset-jump="ganci-12-4r-fit" class="bg-zinc-900 hover:bg-amber-600 hover:text-white border border-amber-500/40 px-1.5 py-0.5 rounded font-bold transition">12/4R</button>
                                     <button type="button" data-ganci-preset-jump="ganci-8-4r" class="bg-zinc-900 hover:bg-amber-600 hover:text-white border border-amber-500/40 px-1.5 py-0.5 rounded font-bold transition">8/4R</button>
+                                    <button type="button" data-ganci-preset-jump="ganci-6-strip-fit" class="bg-zinc-900 hover:bg-amber-600 hover:text-white border border-amber-500/40 px-1.5 py-0.5 rounded font-bold transition">6/Strip</button>
                                 </div>
                             </div>
                             <div id="ganci-status" class="hidden text-[10px] rounded p-2 leading-relaxed border"></div>
@@ -1159,6 +1212,103 @@ export default {
             </div>
         </div>
 
+        <!-- MODAL CROP MANUAL GANCI & ANTRIAN PHOTOBOOTH -->
+        <div id="ganci-crop-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-[120] items-center justify-center p-3 sm:p-4 no-print">
+            <div class="bg-[#18181b] border border-zinc-700 rounded-xl shadow-2xl max-w-4xl w-full max-h-[94vh] flex flex-col overflow-hidden">
+                <!-- Header -->
+                <div class="px-4 py-3 border-b border-zinc-800 flex items-center justify-between gap-2 shrink-0">
+                    <div class="min-w-0">
+                        <h3 id="ganci-crop-title" class="text-sm font-bold text-zinc-100 truncate">
+                            <i class="fa-solid fa-crop-simple text-amber-400 mr-1.5"></i>Crop Manual Foto
+                        </h3>
+                        <p id="ganci-crop-subtitle" class="text-[10px] text-zinc-400 font-mono truncate mt-0.5">Geser foto atau sudut kotak untuk memfokuskan wajah/subjek</p>
+                    </div>
+                    <button type="button" id="btn-close-ganci-crop" class="text-zinc-400 hover:text-white w-7 h-7 rounded hover:bg-zinc-800 flex items-center justify-center shrink-0" title="Tutup (Esc)">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Body: Cropper Stage + Live Mini Preview -->
+                <div class="flex-1 min-h-0 flex flex-col md:flex-row gap-3 p-3 bg-[#121214] overflow-hidden">
+                    <div id="ganci-crop-stage" class="flex-1 min-w-0 h-[48vh] md:h-[58vh] min-h-[260px] bg-[#09090b] border border-zinc-800 rounded-lg overflow-hidden relative flex items-center justify-center">
+                        <img id="ganci-crop-image" alt="Foto untuk di-crop" class="block max-w-full max-h-full">
+                    </div>
+
+                    <div class="md:w-44 shrink-0 flex md:flex-col items-center justify-between md:justify-start gap-2.5 bg-zinc-900/70 border border-zinc-800 rounded-lg p-2.5">
+                        <div class="flex md:flex-col items-center gap-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Pratinjau Slot</span>
+                            <div id="ganci-crop-live-preview-wrap" class="flex items-center justify-center bg-zinc-950 p-1.5 rounded border border-zinc-800">
+                                <div id="ganci-crop-live-preview" class="ganci-crop-live-preview" style="width: 69px; height: 156px;"></div>
+                            </div>
+                        </div>
+                        <div class="text-[10px] text-zinc-400 space-y-1 flex-1 md:flex-none md:w-full min-w-0">
+                            <div class="flex justify-between gap-2 font-mono">
+                                <span class="text-zinc-500">Target:</span>
+                                <span id="ganci-crop-target-mm" class="text-amber-300 font-bold">23×52 mm</span>
+                            </div>
+                            <div class="flex justify-between gap-2 font-mono">
+                                <span class="text-zinc-500">Area:</span>
+                                <span id="ganci-crop-area-px" class="text-zinc-200">—</span>
+                            </div>
+                            <p id="ganci-crop-quality-note" class="text-[9px] text-emerald-400/90 leading-snug pt-0.5">Scroll mouse untuk zoom cepat. Tarik sudut kotak untuk atur besar subjek.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Toolbar Controls -->
+                <div class="px-4 py-2.5 border-t border-zinc-800 bg-zinc-900/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" id="btn-gcrop-zoom-out" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 px-2 py-1 rounded text-[11px] font-bold transition" title="Perkecil (Zoom Out)">
+                            <i class="fa-solid fa-magnifying-glass-minus"></i>
+                        </button>
+                        <input type="range" id="gcrop-zoom-slider" min="0" max="100" step="1" value="0" class="w-24 lr-slider" title="Zoom Foto">
+                        <button type="button" id="btn-gcrop-zoom-in" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 px-2 py-1 rounded text-[11px] font-bold transition" title="Perbesar (Zoom In)">
+                            <i class="fa-solid fa-magnifying-glass-plus"></i>
+                        </button>
+                        <span class="h-4 w-px bg-zinc-700 mx-0.5"></span>
+                        <button type="button" id="btn-gcrop-rot-l" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 px-2 py-1 rounded text-[11px] transition" title="Putar -90°">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                        <button type="button" id="btn-gcrop-rot-r" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 px-2 py-1 rounded text-[11px] transition" title="Putar +90°">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                        <button type="button" id="btn-gcrop-flip-h" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 px-2 py-1 rounded text-[11px] transition" title="Balik Horizontal">
+                            <i class="fa-solid fa-left-right"></i>
+                        </button>
+                        <button type="button" id="btn-gcrop-reset-box" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 px-2 py-1 rounded text-[10px] font-semibold transition" title="Reset posisi & zoom kotak crop">
+                            Reset
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <div class="flex items-center bg-zinc-950 p-0.5 rounded border border-zinc-700 text-[10px]">
+                            <button type="button" id="btn-gcrop-ratio-lock" class="px-2 py-0.5 rounded font-bold bg-amber-600 text-white transition">Sesuai Slot</button>
+                            <button type="button" id="btn-gcrop-ratio-free" class="px-2 py-0.5 rounded font-bold text-zinc-400 hover:text-zinc-200 transition">Bebas</button>
+                        </div>
+                        <button type="button" id="btn-gcrop-restore-orig" class="hidden bg-rose-500/15 hover:bg-rose-600 hover:text-white border border-rose-500/40 text-rose-300 px-2 py-1 rounded text-[10px] font-bold transition">
+                            <i class="fa-solid fa-clock-rotate-left mr-1"></i>Asli
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Footer CTA -->
+                <div class="px-4 py-3 border-t border-zinc-800 bg-[#18181b] flex items-center justify-between gap-2 shrink-0 flex-wrap">
+                    <span id="ganci-crop-counter" class="text-[10px] text-zinc-400 font-mono"></span>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" id="btn-gcrop-cancel" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 px-3.5 py-1.5 rounded text-xs font-semibold transition">
+                            Batal
+                        </button>
+                        <button type="button" id="btn-gcrop-save-next" class="hidden bg-sky-600 hover:bg-sky-500 text-white px-3.5 py-1.5 rounded text-xs font-bold transition flex items-center gap-1.5">
+                            Simpan &amp; Lanjut <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button type="button" id="btn-gcrop-save" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded text-xs font-bold shadow transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-check"></i> Simpan Crop
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </main>
 
     <!-- SCRIPT APLIKASI (LIGHTROOM ENGINE + MULTI-PAGE PRINT + LOSSLESS BLOB) -->
@@ -1246,12 +1396,26 @@ export default {
                 defaultMargin: 4, defaultGap: 2, defaultDup: 'seq',
                 slotNote: 'Slot: 23 × 52 mm × 48/lbr F4 (Presisi 100%)'
             },
+            'ganci-12-4r-fit': {
+                label: '12 Ganci Fit (~22.4×50.7 mm) / 4R',
+                pageW: 102, pageH: 152, cols: 4, rows: 3,
+                fixedSlotW: 23, fixedSlotH: 52,
+                defaultMargin: 0, defaultGap: 0, defaultDup: 'seq',
+                slotNote: 'Slot: ~22.4 × 50.7 mm × 12/lbr 4R (Fit 97.4% · 3×52=156 mm)'
+            },
             'ganci-8-4r': {
                 label: '8 Ganci (23×52 mm) / 4R',
                 pageW: 102, pageH: 152, cols: 4, rows: 2,
                 fixedSlotW: 23, fixedSlotH: 52,
                 defaultMargin: 2, defaultGap: 2, defaultDup: 'seq',
                 slotNote: 'Slot: 23 × 52 mm × 8/lbr 4R (Presisi 100%)'
+            },
+            'ganci-6-strip-fit': {
+                label: '6 Ganci Fit (~22.4×50.7 mm) / Strip ½ 4R',
+                pageW: 51, pageH: 152, cols: 2, rows: 3,
+                fixedSlotW: 23, fixedSlotH: 52,
+                defaultMargin: 0, defaultGap: 0, defaultDup: 'seq',
+                slotNote: 'Slot: ~22.4 × 50.7 mm × 6/lbr (Fit 97.4% · 3×52=156 mm)'
             },
             'ganci-1-unit': {
                 label: '1 Ganci Satuan (23×52 mm)',
@@ -1270,9 +1434,16 @@ export default {
         let lastBoothPollUrl = '';
 
         let ganciMode = 3;
-        let ganciSlots = [null, null, null]; // { blob, url, name, natW, natH } | null
+        let ganciSlots = [null, null, null]; // { origBlob, origUrl, origW, origH, blob, url, name, natW, natH, cropData, isCropped } | null
         let ganciActiveSlotTarget = 0;
         let ganciBatchCounter = 0;
+        let ganciCropper = null;
+        let ganciCropCtx = null; // { kind: 'slot', slotIdx } | { kind: 'queue', key }
+        let ganciCropTargetRatio = 23 / 52;
+        let ganciCropAspectLocked = true;
+        let ganciCropFlipX = 1;
+        let ganciCropZoomBase = 0;
+        let ganciCropTempUrl = null;
 
         let idSeq = 0;
         let cropper = null;
@@ -1457,11 +1628,13 @@ export default {
             ganciDropzone: document.getElementById('ganci-dropzone'),
             ganciPreviewShell: document.getElementById('ganci-preview-shell'),
             ganciSlotInfo: document.getElementById('ganci-slot-info'),
+            ganciSlotCropBar: document.getElementById('ganci-slot-crop-bar'),
             ganciBgColor: document.getElementById('ganci-bg-color'),
             ganciBorderMm: document.getElementById('ganci-border-mm'),
             ganciRadiusMm: document.getElementById('ganci-radius-mm'),
             ganciLabelText: document.getElementById('ganci-label-text'),
             ganciRepeatMissing: document.getElementById('ganci-repeat-missing'),
+            ganciAutoCrop: document.getElementById('ganci-auto-crop'),
             ganciSlotFileInput: document.getElementById('ganci-slot-file-input'),
             ganciBatchInput: document.getElementById('ganci-batch-input'),
             btnGanciAddQueue: document.getElementById('btn-ganci-add-queue'),
@@ -1469,6 +1642,31 @@ export default {
             btnGanciClearSlots: document.getElementById('btn-ganci-clear-slots'),
             ganciPaperHint: document.getElementById('ganci-paper-hint'),
             ganciStatus: document.getElementById('ganci-status'),
+
+            ganciCropModal: document.getElementById('ganci-crop-modal'),
+            ganciCropTitle: document.getElementById('ganci-crop-title'),
+            ganciCropSubtitle: document.getElementById('ganci-crop-subtitle'),
+            btnCloseGanciCrop: document.getElementById('btn-close-ganci-crop'),
+            ganciCropStage: document.getElementById('ganci-crop-stage'),
+            ganciCropImage: document.getElementById('ganci-crop-image'),
+            ganciCropLivePreview: document.getElementById('ganci-crop-live-preview'),
+            ganciCropTargetMm: document.getElementById('ganci-crop-target-mm'),
+            ganciCropAreaPx: document.getElementById('ganci-crop-area-px'),
+            ganciCropQualityNote: document.getElementById('ganci-crop-quality-note'),
+            btnGcropZoomOut: document.getElementById('btn-gcrop-zoom-out'),
+            gcropZoomSlider: document.getElementById('gcrop-zoom-slider'),
+            btnGcropZoomIn: document.getElementById('btn-gcrop-zoom-in'),
+            btnGcropRotL: document.getElementById('btn-gcrop-rot-l'),
+            btnGcropRotR: document.getElementById('btn-gcrop-rot-r'),
+            btnGcropFlipH: document.getElementById('btn-gcrop-flip-h'),
+            btnGcropResetBox: document.getElementById('btn-gcrop-reset-box'),
+            btnGcropRatioLock: document.getElementById('btn-gcrop-ratio-lock'),
+            btnGcropRatioFree: document.getElementById('btn-gcrop-ratio-free'),
+            btnGcropRestoreOrig: document.getElementById('btn-gcrop-restore-orig'),
+            ganciCropCounter: document.getElementById('ganci-crop-counter'),
+            btnGcropCancel: document.getElementById('btn-gcrop-cancel'),
+            btnGcropSaveNext: document.getElementById('btn-gcrop-save-next'),
+            btnGcropSave: document.getElementById('btn-gcrop-save'),
         };
 
         // --- HELPER UTILITIES ---
@@ -3977,6 +4175,11 @@ export default {
                     printed: Boolean(rec.printed),
                     sourceUrl: rec.sourceUrl || '',
                     blob: rec.blob,
+                    origBlob: rec.origBlob instanceof Blob ? rec.origBlob : null,
+                    origW: Number(rec.origW) || 0,
+                    origH: Number(rec.origH) || 0,
+                    cropData: rec.cropData || null,
+                    cropped: Boolean(rec.cropped),
                     url
                 });
             }
@@ -3994,7 +4197,7 @@ export default {
         }
 
         async function persistBoothItemMeta(item) {
-            await localforage.setItem(item.key, {
+            const payload = {
                 name: item.name,
                 natW: item.natW,
                 natH: item.natH,
@@ -4003,8 +4206,16 @@ export default {
                 printed: item.printed,
                 sourceUrl: item.sourceUrl || '',
                 blob: item.blob,
+                cropped: Boolean(item.cropped),
+                cropData: item.cropData || null,
                 createdAt: Date.now()
-            });
+            };
+            if (item.origBlob instanceof Blob) {
+                payload.origBlob = item.origBlob;
+                payload.origW = item.origW || 0;
+                payload.origH = item.origH || 0;
+            }
+            await localforage.setItem(item.key, payload);
         }
 
         async function addBoothBlobItem(blob, name = 'booth.jpg', sourceUrl = '') {
@@ -4160,6 +4371,13 @@ export default {
                 };
 
                 titleRow.appendChild(nameEl);
+                if (item.cropped) {
+                    const cropTag = document.createElement('span');
+                    cropTag.className = 'text-[8px] px-1 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35 font-bold shrink-0';
+                    cropTag.textContent = 'CROP';
+                    cropTag.title = 'Sudah di-crop manual (klik ikon Crop untuk ubah/reset)';
+                    titleRow.appendChild(cropTag);
+                }
                 titleRow.appendChild(statusBtn);
 
                 const actionRow = document.createElement('div');
@@ -4203,6 +4421,17 @@ export default {
                 const btnsRight = document.createElement('div');
                 btnsRight.className = 'flex items-center gap-1';
 
+                const btnCrop = document.createElement('button');
+                btnCrop.type = 'button';
+                btnCrop.className = item.cropped
+                    ? 'w-6 h-5 rounded bg-emerald-600/85 hover:bg-emerald-500 text-white text-[10px] flex items-center justify-center transition'
+                    : 'w-6 h-5 rounded bg-zinc-800 hover:bg-amber-600 text-amber-300 hover:text-white text-[10px] flex items-center justify-center transition';
+                btnCrop.title = item.cropped ? 'Ubah / Reset Crop Manual' : 'Crop Manual sesuai slot preset';
+                btnCrop.innerHTML = '<i class="fa-solid fa-crop-simple"></i>';
+                btnCrop.onclick = () => {
+                    if (typeof openBoothQueueCropModal === 'function') openBoothQueueCropModal(item.key);
+                };
+
                 const btnRot = document.createElement('button');
                 btnRot.type = 'button';
                 btnRot.className = 'w-6 h-5 rounded bg-zinc-800 hover:bg-sky-600 text-zinc-300 hover:text-white text-[10px] flex items-center justify-center transition';
@@ -4242,6 +4471,7 @@ export default {
                     renderBoothPages();
                 };
 
+                btnsRight.appendChild(btnCrop);
                 btnsRight.appendChild(btnRot);
                 btnsRight.appendChild(btnEdit);
                 btnsRight.appendChild(btnDel);
@@ -4892,6 +5122,10 @@ export default {
         });
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
+                if (dom.ganciCropModal && !dom.ganciCropModal.classList.contains('hidden')) {
+                    closeGanciCropModal(true);
+                    return;
+                }
                 if (!dom.boothProxyModal.classList.contains('hidden')) closeBoothProxyModal();
                 if (dom.boothPaperContainer.classList.contains('fixed')) toggleBoothFullscreen();
             }
@@ -4974,7 +5208,8 @@ export default {
                 borderMm: parseFloat(dom.ganciBorderMm.value) || 0,
                 radiusMm: parseFloat(dom.ganciRadiusMm.value) || 0,
                 labelText: (dom.ganciLabelText.value || '').trim().slice(0, 26),
-                repeatMissing: Boolean(dom.ganciRepeatMissing.checked)
+                repeatMissing: Boolean(dom.ganciRepeatMissing.checked),
+                autoCrop: dom.ganciAutoCrop ? Boolean(dom.ganciAutoCrop.checked) : true
             };
         }
 
@@ -5012,6 +5247,34 @@ export default {
             }
         }
 
+        function revokeGanciSlotUrls(slot) {
+            if (!slot) return;
+            if (slot.url && slot.url !== slot.origUrl) {
+                try { URL.revokeObjectURL(slot.url); } catch (_) {}
+            }
+            if (slot.origUrl) {
+                try { URL.revokeObjectURL(slot.origUrl); } catch (_) {}
+            }
+        }
+
+        function renderGanciSlotCropBar() {
+            if (!dom.ganciSlotCropBar) return;
+            dom.ganciSlotCropBar.innerHTML = '';
+            for (let i = 0; i < ganciMode; i++) {
+                const entry = ganciSlots[i];
+                if (!entry) continue;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = entry.isCropped
+                    ? 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-600/85 hover:bg-emerald-500 text-white border border-emerald-400/60 transition'
+                    : 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-zinc-800 hover:bg-amber-600 text-amber-300 hover:text-white border border-zinc-700 transition';
+                btn.title = entry.isCropped ? `Ubah atau reset crop Slot ${i + 1}` : `Crop Manual Slot ${i + 1}`;
+                btn.textContent = entry.isCropped ? `S${i + 1} ✓` : `Crop S${i + 1}`;
+                btn.onclick = () => openGanciSlotCropModal(i);
+                dom.ganciSlotCropBar.appendChild(btn);
+            }
+        }
+
         function renderGanciPreviewDOM() {
             if (!dom.ganciPreviewShell) return;
             const opts = getGanciOptions();
@@ -5032,7 +5295,9 @@ export default {
                 btn.style.width = `${(slot.wMm / layout.totalW) * 100}%`;
                 btn.style.height = `${(slot.hMm / layout.totalH) * 100}%`;
                 btn.style.borderRadius = `${(opts.radiusMm / layout.totalW) * 92}px`;
-                btn.title = entry ? `Slot ${idx + 1}: ${entry.name} (klik untuk ganti)` : `Klik untuk pilih Foto ${idx + 1}`;
+                btn.title = entry
+                    ? `Slot ${idx + 1}: ${entry.name} (klik untuk Crop Manual)`
+                    : `Klik untuk pilih Foto ${idx + 1}`;
 
                 if (entry) {
                     const img = document.createElement('img');
@@ -5040,14 +5305,46 @@ export default {
                     img.alt = entry.name;
                     img.className = 'w-full h-full object-cover block pointer-events-none';
                     btn.appendChild(img);
+
+                    const badge = document.createElement('span');
+                    badge.className = 'ganci-slot-crop-badge' + (entry.isCropped ? ' is-cropped' : '');
+                    badge.textContent = entry.isCropped ? 'CROP ✓' : 'CROP';
+                    btn.appendChild(badge);
+
+                    const replaceBtn = document.createElement('span');
+                    replaceBtn.role = 'button';
+                    replaceBtn.tabIndex = 0;
+                    replaceBtn.className = 'ganci-slot-replace-btn';
+                    replaceBtn.title = `Ganti foto Slot ${idx + 1}`;
+                    replaceBtn.innerHTML = '<i class="fa-solid fa-folder-open"></i>';
+                    replaceBtn.onclick = (ev) => {
+                        ev.stopPropagation();
+                        ganciActiveSlotTarget = idx;
+                        dom.ganciSlotFileInput.value = '';
+                        dom.ganciSlotFileInput.click();
+                    };
+                    replaceBtn.onkeydown = (ev) => {
+                        if (ev.key === 'Enter' || ev.key === ' ') {
+                            ev.preventDefault();
+                            ev.stopPropagation();
+                            ganciActiveSlotTarget = idx;
+                            dom.ganciSlotFileInput.value = '';
+                            dom.ganciSlotFileInput.click();
+                        }
+                    };
+                    btn.appendChild(replaceBtn);
                 } else {
                     btn.innerHTML = `<i class="fa-regular fa-image text-[12px] mb-0.5 opacity-60"></i><span class="text-[9px] font-bold">Foto ${idx + 1}</span>`;
                 }
 
                 btn.onclick = () => {
-                    ganciActiveSlotTarget = idx;
-                    dom.ganciSlotFileInput.value = '';
-                    dom.ganciSlotFileInput.click();
+                    if (entry) {
+                        openGanciSlotCropModal(idx);
+                    } else {
+                        ganciActiveSlotTarget = idx;
+                        dom.ganciSlotFileInput.value = '';
+                        dom.ganciSlotFileInput.click();
+                    }
                 };
                 dom.ganciPreviewShell.appendChild(btn);
             });
@@ -5072,11 +5369,13 @@ export default {
                 f.textContent = layout.footer.text;
                 dom.ganciPreviewShell.appendChild(f);
             }
+
+            renderGanciSlotCropBar();
         }
 
         function clearGanciStagingSlots() {
             for (let i = 0; i < ganciSlots.length; i++) {
-                if (ganciSlots[i]?.url) URL.revokeObjectURL(ganciSlots[i].url);
+                revokeGanciSlotUrls(ganciSlots[i]);
                 ganciSlots[i] = null;
             }
             renderGanciPreviewDOM();
@@ -5089,7 +5388,19 @@ export default {
                 const natW = img.naturalWidth || img.width;
                 const natH = img.naturalHeight || img.height;
                 if (!natW || !natH) throw new Error('Invalid image');
-                return { blob, url, name, natW, natH };
+                return {
+                    origBlob: blob,
+                    origUrl: url,
+                    origW: natW,
+                    origH: natH,
+                    blob,
+                    url,
+                    name,
+                    natW,
+                    natH,
+                    cropData: null,
+                    isCropped: false
+                };
             } catch (err) {
                 URL.revokeObjectURL(url);
                 throw err;
@@ -5174,6 +5485,7 @@ export default {
                 if (saved.radiusMm !== undefined) dom.ganciRadiusMm.value = String(saved.radiusMm);
                 if (typeof saved.labelText === 'string') dom.ganciLabelText.value = saved.labelText;
                 if (saved.repeatMissing !== undefined) dom.ganciRepeatMissing.checked = Boolean(saved.repeatMissing);
+                if (dom.ganciAutoCrop && saved.autoCrop !== undefined) dom.ganciAutoCrop.checked = Boolean(saved.autoCrop);
             }
             updateGanciModeButtons();
             renderGanciPreviewDOM();
@@ -5244,7 +5556,7 @@ export default {
                         const fname = `Ganci_${groupSize}F_${String(ganciBatchCounter).padStart(3, '0')}.png`;
                         await addBoothBlobItem(outBlob, fname);
                         created++;
-                        stagedEntries.forEach(x => URL.revokeObjectURL(x.url));
+                        stagedEntries.forEach(x => revokeGanciSlotUrls(x));
                         stagedEntries.length = 0;
                     }
                 }
@@ -5260,7 +5572,7 @@ export default {
                     const fname = `Ganci_${groupSize}F_${String(ganciBatchCounter).padStart(3, '0')}.png`;
                     await addBoothBlobItem(outBlob, fname);
                     created++;
-                    stagedEntries.forEach(x => URL.revokeObjectURL(x.url));
+                    stagedEntries.forEach(x => revokeGanciSlotUrls(x));
                     stagedEntries.length = 0;
                 } else if (stagedEntries.length > 0) {
                     clearGanciStagingSlots();
@@ -5308,7 +5620,7 @@ export default {
             });
         });
 
-        [dom.ganciBgColor, dom.ganciBorderMm, dom.ganciRadiusMm, dom.ganciLabelText, dom.ganciRepeatMissing].forEach(el => {
+        [dom.ganciBgColor, dom.ganciBorderMm, dom.ganciRadiusMm, dom.ganciLabelText, dom.ganciRepeatMissing, dom.ganciAutoCrop].filter(Boolean).forEach(el => {
             el.addEventListener('input', renderGanciPreviewDOM);
             el.addEventListener('change', async () => {
                 renderGanciPreviewDOM();
@@ -5317,14 +5629,28 @@ export default {
         });
 
         dom.ganciSlotFileInput.addEventListener('change', async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
             try {
-                const loaded = await loadGanciBlobToStaging(file, file.name);
-                if (ganciSlots[ganciActiveSlotTarget]?.url) URL.revokeObjectURL(ganciSlots[ganciActiveSlotTarget].url);
-                ganciSlots[ganciActiveSlotTarget] = loaded;
+                const loadedIndices = [];
+                for (let fIdx = 0; fIdx < files.length; fIdx++) {
+                    const targetIdx = ganciActiveSlotTarget + fIdx;
+                    if (targetIdx >= ganciMode) break;
+                    const file = files[fIdx];
+                    const loaded = await loadGanciBlobToStaging(file, file.name);
+                    revokeGanciSlotUrls(ganciSlots[targetIdx]);
+                    ganciSlots[targetIdx] = loaded;
+                    loadedIndices.push(targetIdx);
+                }
                 renderGanciPreviewDOM();
-                setGanciStatus(`Slot ${ganciActiveSlotTarget + 1} diisi: ${file.name}`, 'info');
+                if (loadedIndices.length === 1) {
+                    setGanciStatus(`Slot ${loadedIndices[0] + 1} diisi: ${files[0].name}`, 'info');
+                } else if (loadedIndices.length > 1) {
+                    setGanciStatus(`${loadedIndices.length} slot ganci diisi sekaligus.`, 'info');
+                }
+                if (loadedIndices.length > 0 && dom.ganciAutoCrop && dom.ganciAutoCrop.checked) {
+                    openGanciSlotCropModal(loadedIndices[0], loadedIndices.slice(1));
+                }
             } catch (_) {
                 setGanciStatus('Gagal memuat gambar yang dipilih.', 'err');
             } finally {
@@ -5387,6 +5713,496 @@ export default {
                 dom.boothPreset.dispatchEvent(new Event('change', { bubbles: true }));
                 setGanciStatus(`Preset kertas diubah ke: ${BOOTH_PRESETS[target].label}`, 'ok');
             });
+        });
+
+        // =========================================================================
+        // CONTROLLER MODAL CROP MANUAL (GANCI SLOT 1/2/3 & ANTRIAN PHOTOBOOTH)
+        // =========================================================================
+        let ganciPendingCropQueue = [];
+        let ganciCropModalToken = 0;
+        let ganciCropSyncingSlider = false;
+
+        function getGanciSlotTargetMm() {
+            const opts = getGanciOptions();
+            const layout = getGanciLayoutSlots(opts.mode, opts.borderMm, opts.labelText);
+            const slot = layout.slots[0] || { wMm: GANCI_WIDTH_MM, hMm: GANCI_HEIGHT_MM };
+            return {
+                w: slot.wMm,
+                h: slot.hMm,
+                ratio: slot.wMm / Math.max(0.1, slot.hMm),
+                label: `${slot.wMm.toFixed(1)}×${slot.hMm.toFixed(1)} mm`,
+                exportDpi: GANCI_EXPORT_DPI
+            };
+        }
+
+        function getBoothQueueTargetMm(item) {
+            const s = getBoothSettings();
+            const preset = BOOTH_PRESETS[s.presetKey] || BOOTH_PRESETS['2strip-4r'];
+            const computed = computeBoothSlots(preset, s.marginMm, s.gapMm);
+            let w = computed.slotW || preset.pageW || 51;
+            let h = computed.slotH || preset.pageH || 152;
+            const srcW = item.origW || item.natW || 1;
+            const srcH = item.origH || item.natH || 1;
+            if (s.autoRotate && (srcW > srcH) !== (w > h)) {
+                const tmp = w; w = h; h = tmp;
+            }
+            const isGanci = String(s.presetKey || '').startsWith('ganci-');
+            return {
+                w,
+                h,
+                ratio: w / Math.max(0.1, h),
+                label: `${Number(w.toFixed(1))}×${Number(h.toFixed(1))} mm`,
+                exportDpi: isGanci ? GANCI_EXPORT_DPI : 300
+            };
+        }
+
+        function sizeGanciCropPreviewBox(ratio) {
+            if (!dom.ganciCropLivePreview) return;
+            const maxW = 132;
+            const maxH = 168;
+            const safeRatio = Math.max(0.25, Math.min(4, Number(ratio) || (GANCI_WIDTH_MM / GANCI_HEIGHT_MM)));
+            let pw = maxW;
+            let ph = Math.round(pw / safeRatio);
+            if (ph > maxH) {
+                ph = maxH;
+                pw = Math.round(ph * safeRatio);
+            }
+            dom.ganciCropLivePreview.style.width = `${Math.max(36, pw)}px`;
+            dom.ganciCropLivePreview.style.height = `${Math.max(36, ph)}px`;
+        }
+
+        function syncGcropRatioButtons() {
+            if (!dom.btnGcropRatioLock || !dom.btnGcropRatioFree) return;
+            if (ganciCropAspectLocked) {
+                dom.btnGcropRatioLock.className = 'px-2 py-0.5 rounded font-bold bg-amber-600 text-white transition';
+                dom.btnGcropRatioFree.className = 'px-2 py-0.5 rounded font-bold text-zinc-400 hover:text-zinc-200 transition';
+            } else {
+                dom.btnGcropRatioLock.className = 'px-2 py-0.5 rounded font-bold text-zinc-400 hover:text-zinc-200 transition';
+                dom.btnGcropRatioFree.className = 'px-2 py-0.5 rounded font-bold bg-amber-600 text-white transition';
+            }
+        }
+
+        function updateGcropQualityReadout(cropData, targetMm) {
+            if (!cropData || !dom.ganciCropAreaPx || !dom.ganciCropQualityNote) return;
+            const cw = Math.max(1, Math.round(cropData.width || 0));
+            const ch = Math.max(1, Math.round(cropData.height || 0));
+            dom.ganciCropAreaPx.textContent = `${cw}×${ch} px`;
+
+            const reqInW = Math.max(0.1, targetMm.w / 25.4);
+            const reqInH = Math.max(0.1, targetMm.h / 25.4);
+            const effDpi = Math.round(Math.min(cw / reqInW, ch / reqInH));
+
+            if (effDpi >= 250) {
+                dom.ganciCropQualityNote.className = 'text-[9px] text-emerald-400/90 leading-snug pt-0.5';
+                dom.ganciCropQualityNote.textContent = `Resolusi tajam (~${effDpi} DPI). Scroll mouse untuk zoom, tarik sudut untuk atur framing.`;
+            } else if (effDpi >= 150) {
+                dom.ganciCropQualityNote.className = 'text-[9px] text-amber-300/90 leading-snug pt-0.5';
+                dom.ganciCropQualityNote.textContent = `Resolusi sedang (~${effDpi} DPI). Masih layak untuk ukuran cetak kecil.`;
+            } else {
+                dom.ganciCropQualityNote.className = 'text-[9px] text-rose-400 leading-snug pt-0.5';
+                dom.ganciCropQualityNote.textContent = `Resolusi rendah (~${effDpi} DPI). Perbesar area crop agar hasil tidak pecah.`;
+            }
+        }
+
+        function getNextCropTarget() {
+            if (!ganciCropCtx) return null;
+            if (ganciCropCtx.kind === 'slot') {
+                if (ganciPendingCropQueue.length > 0) {
+                    const nextIdx = ganciPendingCropQueue.find((idx) => idx >= 0 && idx < ganciMode && Boolean(ganciSlots[idx]));
+                    if (nextIdx !== undefined) return { kind: 'slot', slotIdx: nextIdx, fromQueue: true };
+                }
+                for (let i = ganciCropCtx.slotIdx + 1; i < ganciMode; i++) {
+                    if (ganciSlots[i]) return { kind: 'slot', slotIdx: i, fromQueue: false };
+                }
+                return null;
+            }
+            if (ganciCropCtx.kind === 'queue') {
+                const pos = boothItems.findIndex((x) => x.key === ganciCropCtx.key);
+                if (pos >= 0 && pos + 1 < boothItems.length) {
+                    return { kind: 'queue', key: boothItems[pos + 1].key, fromQueue: false };
+                }
+                return null;
+            }
+            return null;
+        }
+
+        function updateGcropHeaderAndFooter(targetMm, hasOrigToRestore) {
+            if (!ganciCropCtx) return;
+            const nextTarget = getNextCropTarget();
+
+            if (ganciCropCtx.kind === 'slot') {
+                let filledCount = 0;
+                for (let i = 0; i < ganciMode; i++) {
+                    if (ganciSlots[i]) filledCount++;
+                }
+                const slot = ganciSlots[ganciCropCtx.slotIdx];
+                dom.ganciCropTitle.innerHTML = `<i class="fa-solid fa-crop-simple text-amber-400 mr-1.5"></i>Crop Slot Ganci #${ganciCropCtx.slotIdx + 1}`;
+                dom.ganciCropSubtitle.textContent = `${slot ? slot.name : 'Foto Slot'} · Mode ${ganciMode} foto`;
+                dom.ganciCropCounter.textContent = `Slot ${ganciCropCtx.slotIdx + 1} dari ${ganciMode} (${filledCount} terisi)`;
+            } else {
+                const pos = boothItems.findIndex((x) => x.key === ganciCropCtx.key);
+                const item = pos >= 0 ? boothItems[pos] : null;
+                dom.ganciCropTitle.innerHTML = `<i class="fa-solid fa-crop-simple text-amber-400 mr-1.5"></i>Crop Manual Antrian`;
+                dom.ganciCropSubtitle.textContent = item ? item.name : 'Foto Antrian';
+                dom.ganciCropCounter.textContent = pos >= 0 ? `Antrian ${pos + 1} / ${boothItems.length}` : '';
+            }
+
+            dom.ganciCropTargetMm.textContent = targetMm.label;
+            dom.btnGcropRestoreOrig.classList.toggle('hidden', !hasOrigToRestore);
+            dom.btnGcropSaveNext.classList.toggle('hidden', !nextTarget);
+        }
+
+        function destroyGanciCropperOnly() {
+            if (ganciCropper) {
+                try { ganciCropper.destroy(); } catch (_) {}
+                ganciCropper = null;
+            }
+            if (ganciCropTempUrl) {
+                try { URL.revokeObjectURL(ganciCropTempUrl); } catch (_) {}
+                ganciCropTempUrl = null;
+            }
+            if (dom.ganciCropImage) {
+                dom.ganciCropImage.onload = null;
+                dom.ganciCropImage.onerror = null;
+                dom.ganciCropImage.removeAttribute('src');
+            }
+        }
+
+        function closeGanciCropModal(clearQueue = true) {
+            ganciCropModalToken += 1;
+            destroyGanciCropperOnly();
+            ganciCropCtx = null;
+            if (clearQueue) ganciPendingCropQueue = [];
+            if (dom.ganciCropModal) {
+                dom.ganciCropModal.classList.add('hidden');
+                dom.ganciCropModal.classList.remove('flex');
+            }
+        }
+
+        function mountGanciCropperSession({ sourceBlob, savedCropData, targetMm, hasOrigToRestore }) {
+            if (!sourceBlob || !dom.ganciCropModal || !dom.ganciCropImage) return;
+            if (typeof Cropper === 'undefined') {
+                setGanciStatus('Pustaka Cropper.js belum termuat.', 'err');
+                return;
+            }
+
+            const token = ++ganciCropModalToken;
+            destroyGanciCropperOnly();
+
+            ganciCropTargetRatio = targetMm.ratio;
+            ganciCropAspectLocked = true;
+            ganciCropFlipX = savedCropData && savedCropData.scaleX === -1 ? -1 : 1;
+            ganciCropZoomBase = 0;
+
+            sizeGanciCropPreviewBox(ganciCropTargetRatio);
+            syncGcropRatioButtons();
+            updateGcropHeaderAndFooter(targetMm, hasOrigToRestore);
+            dom.gcropZoomSlider.value = '0';
+
+            dom.ganciCropModal.classList.remove('hidden');
+            dom.ganciCropModal.classList.add('flex');
+
+            ganciCropTempUrl = URL.createObjectURL(sourceBlob);
+
+            requestAnimationFrame(() => {
+                if (token !== ganciCropModalToken) return;
+
+                dom.ganciCropImage.onload = () => {
+                    if (token !== ganciCropModalToken) return;
+                    ganciCropper = new Cropper(dom.ganciCropImage, {
+                        viewMode: 1,
+                        dragMode: 'move',
+                        aspectRatio: ganciCropAspectLocked ? ganciCropTargetRatio : NaN,
+                        preview: dom.ganciCropLivePreview,
+                        autoCropArea: 0.92,
+                        responsive: true,
+                        restore: false,
+                        guides: true,
+                        center: true,
+                        highlight: false,
+                        cropBoxMovable: true,
+                        cropBoxResizable: true,
+                        toggleDragModeOnDblclick: false,
+                        ready() {
+                            if (!ganciCropper || token !== ganciCropModalToken) return;
+                            const canvasData = ganciCropper.getCanvasData();
+                            const natW = Math.max(1, canvasData.naturalWidth || 1);
+                            ganciCropZoomBase = canvasData.width / natW;
+
+                            if (savedCropData && savedCropData.width > 0 && savedCropData.height > 0) {
+                                ganciCropper.setData(savedCropData);
+                                ganciCropFlipX = savedCropData.scaleX === -1 ? -1 : 1;
+                            }
+                            updateGcropQualityReadout(ganciCropper.getData(true), targetMm);
+                        },
+                        crop(e) {
+                            if (!ganciCropper || token !== ganciCropModalToken) return;
+                            if (!ganciCropAspectLocked && e.detail.width > 0 && e.detail.height > 0) {
+                                sizeGanciCropPreviewBox(e.detail.width / e.detail.height);
+                            }
+                            updateGcropQualityReadout(e.detail, targetMm);
+                        },
+                        zoom(e) {
+                            if (ganciCropSyncingSlider || !ganciCropZoomBase) return;
+                            const ratio = e.detail.ratio;
+                            const maxRatio = ganciCropZoomBase * 4;
+                            const pct = ((ratio - ganciCropZoomBase) / Math.max(0.0001, maxRatio - ganciCropZoomBase)) * 100;
+                            dom.gcropZoomSlider.value = String(Math.round(Math.max(0, Math.min(100, pct))));
+                        }
+                    });
+                };
+
+                dom.ganciCropImage.src = ganciCropTempUrl;
+            });
+        }
+
+        function openGanciSlotCropModal(slotIdx, queueNext = null) {
+            const idx = Math.max(0, Math.min(ganciMode - 1, parseInt(slotIdx, 10) || 0));
+            const slot = ganciSlots[idx];
+            if (!slot) return;
+
+            if (Array.isArray(queueNext)) {
+                ganciPendingCropQueue = queueNext.filter((n) => n !== idx && n >= 0 && n < ganciMode && Boolean(ganciSlots[n]));
+            } else {
+                ganciPendingCropQueue = ganciPendingCropQueue.filter((n) => n !== idx);
+            }
+
+            ganciCropCtx = { kind: 'slot', slotIdx: idx };
+            const sourceBlob = slot.origBlob instanceof Blob ? slot.origBlob : slot.blob;
+            const targetMm = getGanciSlotTargetMm();
+            mountGanciCropperSession({
+                sourceBlob,
+                savedCropData: slot.cropData || null,
+                targetMm,
+                hasOrigToRestore: Boolean(slot.isCropped && slot.origBlob instanceof Blob)
+            });
+        }
+
+        function openBoothQueueCropModal(key) {
+            const item = boothItems.find((x) => x.key === key);
+            if (!item) return;
+
+            ganciPendingCropQueue = [];
+            ganciCropCtx = { kind: 'queue', key: item.key };
+            const sourceBlob = item.origBlob instanceof Blob ? item.origBlob : item.blob;
+            const targetMm = getBoothQueueTargetMm(item);
+            mountGanciCropperSession({
+                sourceBlob,
+                savedCropData: item.cropData || null,
+                targetMm,
+                hasOrigToRestore: Boolean(item.cropped && item.origBlob instanceof Blob)
+            });
+        }
+
+        async function exportCroppedBlob(targetMm, fillColor) {
+            if (!ganciCropper) throw new Error('Cropper tidak aktif');
+            const cropData = ganciCropper.getData(true);
+            const actualRatio = cropData.height > 0 ? cropData.width / cropData.height : targetMm.ratio;
+            const dpi = targetMm.exportDpi || 600;
+
+            let outW = Math.round((targetMm.w / 25.4) * dpi);
+            let outH = Math.round(outW / Math.max(0.1, actualRatio));
+            const maxEdge = 2400;
+            if (outW > maxEdge || outH > maxEdge) {
+                const sc = maxEdge / Math.max(outW, outH);
+                outW = Math.round(outW * sc);
+                outH = Math.round(outH * sc);
+            }
+
+            const canvas = ganciCropper.getCroppedCanvas({
+                width: Math.max(120, outW),
+                height: Math.max(120, outH),
+                fillColor: fillColor || '#ffffff',
+                imageSmoothingEnabled: true,
+                imageSmoothingQuality: 'high'
+            });
+            if (!canvas) throw new Error('Canvas crop gagal dibuat');
+            const blob = await canvasToBlob(canvas, 'image/jpeg', 0.94);
+            return { blob, natW: canvas.width, natH: canvas.height, cropData };
+        }
+
+        async function applyGanciCrop(advanceNext = false) {
+            if (!ganciCropper || !ganciCropCtx) return;
+            const ctxSnapshot = { ...ganciCropCtx };
+            const nextTarget = advanceNext ? getNextCropTarget() : null;
+
+            dom.btnGcropSave.disabled = true;
+            dom.btnGcropSaveNext.disabled = true;
+
+            try {
+                if (ctxSnapshot.kind === 'slot') {
+                    const slot = ganciSlots[ctxSnapshot.slotIdx];
+                    if (!slot) {
+                        closeGanciCropModal(true);
+                        return;
+                    }
+                    const targetMm = getGanciSlotTargetMm();
+                    const bg = dom.ganciBgColor ? (dom.ganciBgColor.value || '#ffffff') : '#ffffff';
+                    const result = await exportCroppedBlob(targetMm, bg);
+
+                    if (!(slot.origBlob instanceof Blob)) {
+                        slot.origBlob = slot.blob;
+                        slot.origUrl = slot.url;
+                        slot.origW = slot.natW;
+                        slot.origH = slot.natH;
+                    } else if (slot.url && slot.url !== slot.origUrl) {
+                        try { URL.revokeObjectURL(slot.url); } catch (_) {}
+                    }
+
+                    slot.blob = result.blob;
+                    slot.url = URL.createObjectURL(result.blob);
+                    slot.natW = result.natW;
+                    slot.natH = result.natH;
+                    slot.cropData = result.cropData;
+                    slot.isCropped = true;
+
+                    renderGanciPreviewDOM();
+                    setGanciStatus(`Crop Slot ${ctxSnapshot.slotIdx + 1} disimpan (${result.natW}×${result.natH} px).`, 'ok');
+                } else {
+                    const item = boothItems.find((x) => x.key === ctxSnapshot.key);
+                    if (!item) {
+                        closeGanciCropModal(true);
+                        return;
+                    }
+                    const targetMm = getBoothQueueTargetMm(item);
+                    const result = await exportCroppedBlob(targetMm, '#ffffff');
+
+                    if (!(item.origBlob instanceof Blob)) {
+                        item.origBlob = item.blob;
+                        item.origW = item.natW;
+                        item.origH = item.natH;
+                    }
+
+                    item.blob = result.blob;
+                    item.natW = result.natW;
+                    item.natH = result.natH;
+                    item.cropData = result.cropData;
+                    item.cropped = true;
+                    item.rotation = 0;
+                    item.url = registerBoothUrl(item.key, item.blob);
+                    clearBoothRotatedCacheFor(item.key);
+
+                    await persistBoothItemMeta(item);
+                    renderBoothQueueDOM();
+                    renderBoothPages();
+                }
+
+                if (nextTarget) {
+                    if (nextTarget.kind === 'slot') {
+                        openGanciSlotCropModal(nextTarget.slotIdx, nextTarget.fromQueue ? ganciPendingCropQueue : null);
+                    } else {
+                        openBoothQueueCropModal(nextTarget.key);
+                    }
+                } else {
+                    closeGanciCropModal(true);
+                }
+            } catch (err) {
+                console.error('Gagal menerapkan crop:', err);
+                setGanciStatus('Gagal memproses crop foto: ' + (err.message || 'kesalahan canvas'), 'err');
+            } finally {
+                dom.btnGcropSave.disabled = false;
+                dom.btnGcropSaveNext.disabled = false;
+            }
+        }
+
+        async function restoreGanciCropOriginal() {
+            if (!ganciCropCtx) return;
+            const ctxSnapshot = { ...ganciCropCtx };
+
+            if (ctxSnapshot.kind === 'slot') {
+                const slot = ganciSlots[ctxSnapshot.slotIdx];
+                if (!slot || !(slot.origBlob instanceof Blob)) return;
+                if (slot.url && slot.url !== slot.origUrl) {
+                    try { URL.revokeObjectURL(slot.url); } catch (_) {}
+                }
+                slot.blob = slot.origBlob;
+                slot.url = slot.origUrl || URL.createObjectURL(slot.origBlob);
+                slot.origUrl = slot.url;
+                slot.natW = slot.origW || slot.natW;
+                slot.natH = slot.origH || slot.natH;
+                slot.cropData = null;
+                slot.isCropped = false;
+                renderGanciPreviewDOM();
+                setGanciStatus(`Slot ${ctxSnapshot.slotIdx + 1} dikembalikan ke foto asli.`, 'info');
+                closeGanciCropModal(false);
+                return;
+            }
+
+            const item = boothItems.find((x) => x.key === ctxSnapshot.key);
+            if (!item || !(item.origBlob instanceof Blob)) return;
+            item.blob = item.origBlob;
+            item.natW = item.origW || item.natW;
+            item.natH = item.origH || item.natH;
+            item.cropData = null;
+            item.cropped = false;
+            item.url = registerBoothUrl(item.key, item.blob);
+            clearBoothRotatedCacheFor(item.key);
+            await persistBoothItemMeta(item);
+            renderBoothQueueDOM();
+            renderBoothPages();
+            closeGanciCropModal(true);
+        }
+
+        function setGcropZoomByPercent(pct) {
+            if (!ganciCropper || !ganciCropZoomBase) return;
+            const clamped = Math.max(0, Math.min(100, pct));
+            const targetRatio = ganciCropZoomBase + (clamped / 100) * (ganciCropZoomBase * 3);
+            ganciCropSyncingSlider = true;
+            ganciCropper.zoomTo(targetRatio);
+            dom.gcropZoomSlider.value = String(Math.round(clamped));
+            ganciCropSyncingSlider = false;
+        }
+
+        // --- EVENT LISTENERS MODAL CROP MANUAL ---
+        dom.btnCloseGanciCrop.addEventListener('click', () => closeGanciCropModal(true));
+        dom.btnGcropCancel.addEventListener('click', () => closeGanciCropModal(true));
+        dom.ganciCropModal.addEventListener('click', (e) => {
+            if (e.target === dom.ganciCropModal) closeGanciCropModal(true);
+        });
+        dom.btnGcropSave.addEventListener('click', () => applyGanciCrop(false));
+        dom.btnGcropSaveNext.addEventListener('click', () => applyGanciCrop(true));
+        dom.btnGcropRestoreOrig.addEventListener('click', restoreGanciCropOriginal);
+
+        dom.gcropZoomSlider.addEventListener('input', (e) => {
+            setGcropZoomByPercent(parseFloat(e.target.value) || 0);
+        });
+        dom.btnGcropZoomIn.addEventListener('click', () => {
+            setGcropZoomByPercent((parseFloat(dom.gcropZoomSlider.value) || 0) + 10);
+        });
+        dom.btnGcropZoomOut.addEventListener('click', () => {
+            setGcropZoomByPercent((parseFloat(dom.gcropZoomSlider.value) || 0) - 10);
+        });
+        dom.btnGcropRotL.addEventListener('click', () => {
+            if (!ganciCropper) return;
+            ganciCropper.rotate(-90);
+        });
+        dom.btnGcropRotR.addEventListener('click', () => {
+            if (!ganciCropper) return;
+            ganciCropper.rotate(90);
+        });
+        dom.btnGcropFlipH.addEventListener('click', () => {
+            if (!ganciCropper) return;
+            ganciCropFlipX *= -1;
+            ganciCropper.scaleX(ganciCropFlipX);
+        });
+        dom.btnGcropResetBox.addEventListener('click', () => {
+            if (!ganciCropper) return;
+            ganciCropFlipX = 1;
+            ganciCropper.reset();
+            dom.gcropZoomSlider.value = '0';
+        });
+        dom.btnGcropRatioLock.addEventListener('click', () => {
+            if (!ganciCropper) return;
+            ganciCropAspectLocked = true;
+            ganciCropper.setAspectRatio(ganciCropTargetRatio);
+            sizeGanciCropPreviewBox(ganciCropTargetRatio);
+            syncGcropRatioButtons();
+        });
+        dom.btnGcropRatioFree.addEventListener('click', () => {
+            if (!ganciCropper) return;
+            ganciCropAspectLocked = false;
+            ganciCropper.setAspectRatio(NaN);
+            syncGcropRatioButtons();
         });
 
         // --- END GANCI COMPOSER ---
